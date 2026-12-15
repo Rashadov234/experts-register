@@ -1,15 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { gazettePageStyle } from '../utils/gazette.js';
+import { gazettePageUrl } from '../utils/gazette.js';
 import { useReveal } from '../hooks/usePageEffects.js';
 
 /**
- * One scanned Gazette page, cut out of its sprite image.
- * `className` picks the size: "pgv" (full page), "pgc" (card thumbnail), "pgt" (viewer strip).
+ * One scanned Gazette page of `decision`, or an empty placeholder if we hold no scan of it.
+ * `className` picks the size: "pgv" (full page), "pgc" (card thumbnail), "pgt" (viewer strip);
+ * the two small sizes load the page's thumbnail.
  */
-export function GazettePage({ sprites, decisionId, page, className = 'pgv' }) {
-  const style = gazettePageStyle(sprites, decisionId, page);
-  if (!style) return <span className={`${className} none`} />;
-  return <span className={className} role="img" aria-label={`Gazette page ${page}`} style={style} />;
+export function GazettePage({ decision, page, className = 'pgv' }) {
+  if (!decision?.scannedPages.includes(page)) return <span className={`${className} none`} />;
+  return (
+    <img
+      className={className}
+      src={gazettePageUrl(decision.id, page, { thumbnail: className !== 'pgv' })}
+      alt={`Gazette page ${page}`}
+      loading="lazy"
+      decoding="async"
+    />
+  );
 }
 
 /** A page section with the accent-bar heading and the scroll-in fade. */

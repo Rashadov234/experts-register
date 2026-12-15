@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DECISION_TYPE_NAMES } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { formatDate, formatNumber, normalizeArabic } from '../utils/format.js';
-import { eljarideIssueUrl } from '../utils/gazette.js';
+import { decisionSourceUrl } from '../utils/gazette.js';
 import { Pager, Section } from './Shared.jsx';
 
 const ROWS_PER_PAGE = 20;
@@ -75,7 +75,7 @@ export function ArchiveSection({ register }) {
   return (
     <Section
       id="archive"
-      title="The archive: all 372 decisions"
+      title={`The archive: all ${formatNumber(register?.totals.decisions ?? 372)} decisions`}
       lede='Everything the Gazette published about the register, newest first. "Names read" counts the rows Gherbal has read from that decision; a dash means none were read from it, usually because it amends names rather than listing them. Most decisions open straight onto their scanned pages.'
     >
       <div className="card archive">
@@ -159,7 +159,7 @@ export function ArchiveSection({ register }) {
                       <a
                         className="scanbtn"
                         style={{ display: 'inline-block', textDecoration: 'none' }}
-                        href={eljarideIssueUrl(d.year, d.issue)}
+                        href={decisionSourceUrl(d)}
                         target="_blank"
                         rel="noreferrer"
                       >

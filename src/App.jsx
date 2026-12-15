@@ -64,7 +64,7 @@ export default function App() {
       <MethodSection snapshotDate={register?.snapshotDate} />
       <Footer />
 
-      <GazetteViewer target={viewerTarget} sprites={register?.sprites} onClose={closeViewer} />
+      <GazetteViewer target={viewerTarget} onClose={closeViewer} />
       <PersonDialog
         person={openPersonIndex != null ? register?.people[openPersonIndex] : null}
         register={register}

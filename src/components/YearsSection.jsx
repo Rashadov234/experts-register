@@ -5,17 +5,15 @@ import { useOnFirstVisible } from '../hooks/usePageEffects.js';
 import { formatDate, formatNumber, plural } from '../utils/format.js';
 import { GazettePage, Section } from './Shared.jsx';
 
-const FIRST_YEAR = 1945;
-const LAST_YEAR = 2026;
 const DEFAULT_YEAR = 2010;
 const MAX_BAR_HEIGHT = 140; // px
 const MAX_STAMPS = 19; // dots per column before they are capped
 const THUMBNAILS_PER_CARD = 5;
 
-/** Groups decisions by publication year: { 1945: { namesRead, decisions: [...] }, ... } */
-function groupByYear(decisions) {
+/** Groups decisions by publication year, every year from first to last: { 1945: { namesRead, decisions: [...] }, ... } */
+function groupByYear(decisions, firstYear, lastYear) {
   const byYear = {};
-  for (let year = FIRST_YEAR; year <= LAST_YEAR; year++) byYear[year] = { namesRead: 0, decisions: [] };
+  for (let year = firstYear; year <= lastYear; year++) byYear[year] = { namesRead: 0, decisions: [] };
   decisions.forEach((d) => {
     if (!byYear[d.year]) return;
     byYear[d.year].namesRead += d.namesRead;
@@ -30,7 +28,7 @@ export function YearsSection({ register }) {
   const [barsGrown, setBarsGrown] = useState(false);
   const scrollRef = useRef(null);
 
-  const byYear = useMemo(() => (register ? groupByYear(register.decisions) : null), [register]);
+  const byYear = useMemo(() => (register ? groupByYear(register.decisions, register.totals.firstYear, register.totals.lastYear) : null), [register]);
   const years = byYear ? Object.keys(byYear).map(Number) : [];
   const maxNames = byYear ? Math.max(...years.map((y) => byYear[y].namesRead)) : 1;
 
@@ -93,14 +91,14 @@ export function YearsSection({ register }) {
       </div>
 
       <div className="card yearpanel" aria-live="polite">
-        {byYear && <YearPanel year={selectedYear} data={byYear[selectedYear]} sprites={register.sprites} />}
+        {byYear && <YearPanel year={selectedYear} data={byYear[selectedYear]} />}
       </div>
     </Section>
   );
 }
 
 /** The selected year's decisions, dealt out as cards. `key` restarts the deal animation on change. */
-function YearPanel({ year, data, sprites }) {
+function YearPanel({ year, data }) {
   const { openDecision } = useDialogs();
   const sorted = [...data.decisions].sort(
     (a, b) => b.namesRead - a.namesRead || (a.publishedOn < b.publishedOn ? -1 : 1),
@@ -120,7 +118,6 @@ function YearPanel({ year, data, sprites }) {
           <DecisionCard
             key={decision.id}
             decision={decision}
-            sprites={sprites}
             order={i}
             onOpen={() => openDecision(decision.id)}
           />
@@ -130,7 +127,7 @@ function YearPanel({ year, data, sprites }) {
   );
 }
 
-function DecisionCard({ decision, sprites, order, onOpen }) {
+function DecisionCard({ decision, order, onOpen }) {
   const pages = decision.scannedPages;
   return (
     <button
@@ -150,7 +147,7 @@ function DecisionCard({ decision, sprites, order, onOpen }) {
       {decision.namesRead > 0 && <span className="n">{formatNumber(decision.namesRead)} names read</span>}
       <span className="thumbs">
         {pages.slice(0, THUMBNAILS_PER_CARD).map((page) => (
-          <GazettePage key={page} sprites={sprites} decisionId={decision.id} page={page} className="pgc" />
+          <GazettePage key={page} decision={decision} page={page} className="pgc" />
         ))}
         {pages.length > THUMBNAILS_PER_CARD && (
           <span className="more">+{pages.length - THUMBNAILS_PER_CARD} pages</span>

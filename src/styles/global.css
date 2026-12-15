@@ -1337,13 +1337,15 @@ footer a {
   display: block;
   width: 40px;
   height: 56px;
-  background-repeat: no-repeat;
+  object-fit: cover;
+  object-position: top;
+  background-color: #fff;
 }
 .pgv {
   display: block;
   width: 100%;
-  aspect-ratio: 910/1287;
-  background-repeat: no-repeat;
+  height: auto;
+  aspect-ratio: auto 910/1287; /* placeholder shape until the image loads, then its own */
   background-color: #fff;
 }
 .pgwrap {
@@ -1360,7 +1362,8 @@ footer a {
   border-radius: 3px;
   border: 0.8px solid var(--line-strong);
   background-color: #fff;
-  background-repeat: no-repeat;
+  object-fit: cover;
+  object-position: top;
 }
 .pbody {
   padding: 16px 18px;

@@ -36,7 +36,8 @@ function toPerson(row, index, governorates, branches) {
  * Decision fields in data.json:
  *   did (id), date (issue date), dd (decision date), y (year), iss (issue), pg (first page),
  *   no (decision number), type, t (title), sup (supplement flag), n (names read),
- *   scans (pages we hold a scan of), missing (pages with no scan)
+ *   scans (pages we hold a scan of, worked out from data/scans/), missing (pages with no scan),
+ *   link (optional: where the decision is online, instead of eljaride.org)
  */
 function toDecision(raw) {
   return {
@@ -52,6 +53,7 @@ function toDecision(raw) {
     isSupplement: Boolean(raw.sup),
     namesRead: raw.n,
     scannedPages: raw.scans,
+    link: raw.link ?? null,
   };
 }
 
@@ -105,6 +107,7 @@ function prepare(raw) {
   const people = raw.people.map((row, i) => toPerson(row, i, governorates, branches));
   const decisions = raw.decisions.map(toDecision);
   const decisionsById = new Map(decisions.map((d) => [d.id, d]));
+  const decisionYears = decisions.map((d) => d.year);
 
   return {
     governorates,
@@ -113,13 +116,15 @@ function prepare(raw) {
     events: raw.events,
     decisions,
     decisionsById,
-    sprites: raw.sprites,
     snapshotDate: raw.snapshot,
     totals: {
       names: people.length,
       rows: people.reduce((sum, p) => sum + p.printings.length, 0),
       decisions: decisions.length,
       scans: decisions.reduce((sum, d) => sum + d.scannedPages.length, 0),
+      branches: new Set(people.map((p) => p.branch).filter(Boolean)).size,
+      firstYear: Math.min(...decisionYears),
+      lastYear: Math.max(...decisionYears),
     },
   };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EVENT_KINDS } from '../constants/labels.js';
 import { branchEnglishName, branchLabel, formatDate, governorateColor, governorateName } from '../utils/format.js';
-import { eljarideIssueUrl } from '../utils/gazette.js';
+import { decisionSourceLabel, decisionSourceUrl } from '../utils/gazette.js';
 import { GazettePage, Overlay } from './Shared.jsx';
 
 const ZOOM_LEVELS = [0.75, 1, 1.35, 1.8, 2.4];
@@ -11,7 +11,7 @@ const DEFAULT_ZOOM = 1; // index into ZOOM_LEVELS (100%)
  * Page viewer for one decision's scanned Gazette pages.
  * `target` is { decision, startPage } or null when closed.
  */
-export function GazetteViewer({ target, sprites, onClose }) {
+export function GazetteViewer({ target, onClose }) {
   const [pageIndex, setPageIndex] = useState(0);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [direction, setDirection] = useState(1); // which way the page slides in
@@ -106,11 +106,11 @@ export function GazetteViewer({ target, sprites, onClose }) {
                 className="pgwrap"
                 style={{ '--dir': direction, width: `${Math.round(ZOOM_LEVELS[zoom] * 100)}%` }}
               >
-                <GazettePage sprites={sprites} decisionId={decision.id} page={page} className="pgv" />
+                <GazettePage decision={decision} page={page} className="pgv" />
               </div>
             ) : (
               <p className="note" style={{ padding: '40px 10px' }}>
-                We hold no scan of this decision. Open the issue on eljaride.org below.
+                We hold no scan of this decision. Use the link below to see it online.
               </p>
             )}
           </div>
@@ -124,7 +124,7 @@ export function GazetteViewer({ target, sprites, onClose }) {
                 aria-label={`Page ${p}`}
                 onClick={() => goTo(i)}
               >
-                <GazettePage sprites={sprites} decisionId={decision.id} page={p} className="pgt" />
+                <GazettePage decision={decision} page={p} className="pgt" />
               </button>
             ))}
           </div>
@@ -133,8 +133,8 @@ export function GazetteViewer({ target, sprites, onClose }) {
             <span className="ar" style={{ fontWeight: 600 }}>
               {decision.title}
             </span>
-            <a href={eljarideIssueUrl(decision.year, decision.issue)} target="_blank" rel="noreferrer">
-              Open the issue on eljaride.org ↗
+            <a href={decisionSourceUrl(decision)} target="_blank" rel="noreferrer">
+              {decisionSourceLabel(decision)} ↗
             </a>
           </div>
         </>
@@ -184,12 +184,12 @@ function PersonDetails({ person, register, onOpenDecision }) {
   const events = person.eventIndexes.map((i) => register.events[i]);
   const englishBranch = branchEnglishName(person.branch);
 
-  /** Opens the scan if we hold one, otherwise the issue on eljaride.org. */
+  /** Opens the scan if we hold one, otherwise the decision's source online. */
   function openSource(decisionId, page) {
     const decision = register.decisionsById.get(String(decisionId));
     if (!decision) return;
     if (decision.scannedPages.length) onOpenDecision(decision.id, page);
-    else window.open(eljarideIssueUrl(decision.year, decision.issue), '_blank');
+    else window.open(decisionSourceUrl(decision), '_blank');
   }
 
   const sourceLabel = (decisionId) =>

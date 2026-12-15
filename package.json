@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "predev": "npm run data",
     "dev": "vite",
+    "prebuild": "npm run data",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -13,7 +16,9 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
     "@vitejs/plugin-react": "4.3.4",
+    "pdfjs-dist": "6.5.438",
     "vite": "5.4.11"
   }
 }

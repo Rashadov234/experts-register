@@ -1,9 +1,10 @@
 /**
- * Helpers for the scanned Official Gazette pages.
+ * Helpers for the scanned Official Gazette pages and the links to each decision's source.
  *
- * The 910 scans are packed into tall "sprite" images in /public/sp (up to 12 pages
- * stacked vertically per file, every page 910×1287 px). data.json has a `sprites`
- * index that maps "<decisionId>-<page>" to [spriteFile, slotInSprite, pagesInSprite].
+ * Every scanned page is its own image, made by `npm run data` from data/scans/:
+ *   scans/<decisionId>/<page>.jpg     the page
+ *   scans/<decisionId>/<page>.t.jpg   its thumbnail
+ * A decision's `scannedPages` lists the pages that exist.
  */
 
 /** Link to the full issue on eljaride.org (Gherbal's Official Gazette site). */
@@ -11,20 +12,17 @@ export function eljarideIssueUrl(year, issue) {
   return `https://eljaride.org/en/issues#y=${encodeURIComponent(year)}&i=${encodeURIComponent(issue)}`;
 }
 
-/**
- * Returns the inline style that shows one Gazette page cut out of its sprite,
- * or null when we hold no scan for that page.
- */
-export function gazettePageStyle(spriteIndex, decisionId, page) {
-  const entry = spriteIndex[`${decisionId}-${page}`];
-  if (!entry) return null;
+/** Where a decision's source lives online: its own `link` from decisions.json, else the issue on eljaride.org. */
+export function decisionSourceUrl(decision) {
+  return decision.link || eljarideIssueUrl(decision.year, decision.issue);
+}
 
-  const [spriteFile, slot, pagesInSprite] = entry;
-  const offsetPercent = pagesInSprite > 1 ? (slot / (pagesInSprite - 1)) * 100 : 0;
+/** Text for a link to decisionSourceUrl(). */
+export function decisionSourceLabel(decision) {
+  return decision.link ? 'Open the source' : 'Open the issue on eljaride.org';
+}
 
-  return {
-    backgroundImage: `url(sp/${spriteFile}.jpg)`,
-    backgroundPosition: `0 ${offsetPercent}%`,
-    backgroundSize: `100% ${pagesInSprite * 100}%`,
-  };
+/** URL of one scanned page, or of its thumbnail. */
+export function gazettePageUrl(decisionId, page, { thumbnail = false } = {}) {
+  return `scans/${decisionId}/${page}${thumbnail ? '.t' : ''}.jpg`;
 }

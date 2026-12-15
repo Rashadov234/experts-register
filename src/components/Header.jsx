@@ -13,7 +13,15 @@ const NAV_LINKS = [
 const NAV_IDS = NAV_LINKS.map((link) => link.id);
 
 /** Values shown before data.json has loaded; they are replaced by the live counts. */
-const DEFAULT_TOTALS = { names: 15740, rows: 26542, decisions: 372, scans: 910 };
+const DEFAULT_TOTALS = {
+  names: 15740,
+  rows: 26542,
+  decisions: 372,
+  scans: 910,
+  branches: 275,
+  firstYear: 1945,
+  lastYear: 2026,
+};
 
 export function NavBar() {
   const activeId = useActiveSection(NAV_IDS);
@@ -37,7 +45,7 @@ export function NavBar() {
 }
 
 export function Hero({ register }) {
-  const names = register ? register.totals.names : DEFAULT_TOTALS.names;
+  const totals = register ? register.totals : DEFAULT_TOTALS;
 
   return (
     <header className="hero" id="top">
@@ -45,12 +53,12 @@ export function Hero({ register }) {
         <div>
           <div className="eyebrow">Gherbal Initiative · Open data, retold</div>
           <h1>
-            <b>{formatNumber(names)}</b> people a Lebanese court can appoint, and the Gazette page behind each one
+            <b>{formatNumber(totals.names)}</b> people a Lebanese court can appoint, and the Gazette page behind each one
           </h1>
           <p className="lede">
             Decree-law 65 of 1983 lets courts appoint experts, bankruptcy trustees and preventive-settlement supervisors
-            only from tables printed in the Official Gazette. These are those tables: every name read from 372 decisions
-            between 1945 and 2026, with the scanned page it was printed on.
+            only from tables printed in the Official Gazette. These are those tables: every name read from{' '}
+            {formatNumber(totals.decisions)} decisions between {totals.firstYear} and {totals.lastYear}, with the scanned page it was printed on.
           </p>
           <div className="cta">
             <a
@@ -85,8 +93,8 @@ export function KeyFigures({ register }) {
     { strip: '#57b384', value: formatNumber(totals.rows), label: 'rows read: many names were printed more than once' },
     { strip: '#9a89cf', value: formatNumber(totals.decisions), label: 'Gazette decisions touching the register' },
     { strip: '#f59e0b', value: formatNumber(totals.scans), label: 'scanned Gazette pages in this page, ready to open' },
-    { strip: '#df8080', value: '281', label: 'branches of expertise on the printed tables' },
-    { strip: '#4a6fb5', value: '1945–2026', label: 'years of publication covered' },
+    { strip: '#df8080', value: formatNumber(totals.branches), label: 'branches of expertise on the printed tables' },
+    { strip: '#4a6fb5', value: `${totals.firstYear}–${totals.lastYear}`, label: 'years of publication covered' },
   ];
 
   return (
