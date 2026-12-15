@@ -1,8 +1,5 @@
-import { HERO_PAGE } from '../constants/labels.js';
-import { useDialogs } from '../context/DialogContext.jsx';
 import { useActiveSection } from '../hooks/usePageEffects.js';
 import { formatNumber } from '../utils/format.js';
-import { GazettePage } from './Shared.jsx';
 
 const NAV_LINKS = [
   { id: 'crowd', label: 'The crowd' },
@@ -40,7 +37,6 @@ export function NavBar() {
 }
 
 export function Hero({ register }) {
-  const { openDecision } = useDialogs();
   const names = register ? register.totals.names : DEFAULT_TOTALS.names;
 
   return (
@@ -73,20 +69,6 @@ export function Hero({ register }) {
             </a>
           </div>
         </div>
-
-        <button
-          className="paper press"
-          aria-label="Open the first page of the 2010 register, Official Gazette issue 49, page 6654"
-          onClick={() => openDecision(HERO_PAGE.decisionId, HERO_PAGE.page)}
-        >
-          {register ? (
-            <GazettePage sprites={register.sprites} decisionId={HERO_PAGE.decisionId} page={HERO_PAGE.page} />
-          ) : (
-            <span className="pgv" style={{ background: 'var(--tint)' }} />
-          )}
-          <i className="scan" />
-          <span className="tag">Issue 49 · 2010 · p. 6654</span>
-        </button>
       </div>
     </header>
   );

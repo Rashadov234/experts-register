@@ -122,5 +122,3 @@ export const EVENT_KIND_ORDER = ['شطب', 'نقل', 'تصحيح', 'إلحاق']
 export const STATUS_STRUCK_OFF = 1;
 export const STATUS_TRANSFERRED = 2;
 
-/** The page of the Gazette shown in the hero: issue 49 of 2010, first page of the complete register. */
-export const HERO_PAGE = { decisionId: '67186', page: 6654 };
