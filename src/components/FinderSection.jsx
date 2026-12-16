@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GOVERNORATE_ORDER, STATUS_STRUCK_OFF, STATUS_TRANSFERRED } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
+import { totalsOf } from '../hooks/useRegisterData.js';
 import {
   branchEnglishName,
   branchLabel,
@@ -40,7 +41,7 @@ export function FinderSection({ register, loadState, preset }) {
     setPage(1);
   }, [preset]);
 
-  // Debounce typing so the 15,740-name filter doesn't run on every keystroke.
+  // Debounce typing so filtering every name doesn't run on each keystroke.
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters((f) => (f.query === typedQuery ? f : { ...f, query: typedQuery }));
@@ -111,12 +112,11 @@ export function FinderSection({ register, loadState, preset }) {
     <Section
       id="find"
       title="Find a name"
-      lede="Search all 15,740 names as the Gazette printed them, in Arabic. Spelling variants of alef, hamza, taa marbuta and yaa are matched, as on Gherbal. Open a name to see every time it was printed and every change made to it, with the pages."
+      lede={`Search all ${formatNumber(totalsOf(register).names)} names as the Gazette printed them, in Arabic. Spelling variants of alef, hamza, taa marbuta and yaa are matched, as on Gherbal. Open a name to see every time it was printed and every change made to it, with the pages.`}
     >
       <div className="card finder">
         <div className="fctl">
           <input
-            id="q"
             type="search"
             dir="auto"
             placeholder="Type part of a name, e.g. حداد"
@@ -125,7 +125,6 @@ export function FinderSection({ register, loadState, preset }) {
             onChange={(e) => handleQueryChange(e.target.value)}
           />
           <select
-            id="fg"
             aria-label="Governorate"
             value={filters.governorate}
             onChange={(e) => updateFilter('governorate', e.target.value)}
@@ -139,7 +138,6 @@ export function FinderSection({ register, loadState, preset }) {
               ))}
           </select>
           <select
-            id="fb"
             aria-label="Branch"
             value={filters.branch}
             onChange={(e) => updateFilter('branch', e.target.value)}
@@ -156,11 +154,9 @@ export function FinderSection({ register, loadState, preset }) {
           </button>
         </div>
 
-        <div className="fcount" id="fcount">
-          {countText}
-        </div>
+        <div className="fcount">{countText}</div>
 
-        <div className="res" id="res">
+        <div className="res">
           {register && visible.length === 0 && <p className="note">No name matches. Try fewer letters.</p>}
           {visible.map((person, i) => (
             <PersonCard key={person.index} person={person} order={i} onOpen={() => openPerson(person.index)} />

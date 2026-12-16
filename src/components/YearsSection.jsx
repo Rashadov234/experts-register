@@ -28,7 +28,11 @@ export function YearsSection({ register }) {
   const [barsGrown, setBarsGrown] = useState(false);
   const scrollRef = useRef(null);
 
-  const byYear = useMemo(() => (register ? groupByYear(register.decisions, register.totals.firstYear, register.totals.lastYear) : null), [register]);
+  const byYear = useMemo(() => {
+    if (!register) return null;
+    const { firstYear, lastYear } = register.totals;
+    return groupByYear(register.decisions, firstYear, lastYear);
+  }, [register]);
   const years = byYear ? Object.keys(byYear).map(Number) : [];
   const maxNames = byYear ? Math.max(...years.map((y) => byYear[y].namesRead)) : 1;
 

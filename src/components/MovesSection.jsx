@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { EVENT_KIND_ORDER, EVENT_KINDS } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
-import { branchLabel, formatDate, governorateName } from '../utils/format.js';
+import { totalsOf } from '../hooks/useRegisterData.js';
+import { branchLabel, formatDate, formatNumber, governorateName } from '../utils/format.js';
 import { KIND_ICONS } from './icons.jsx';
 import { Pager, Section } from './Shared.jsx';
 
@@ -46,7 +47,7 @@ export function MovesSection({ register }) {
   return (
     <Section
       id="moves"
-      title="After print: 269 changes to the register"
+      title={`After print: ${formatNumber(totalsOf(register).events)} changes to the register`}
       lede="The printed tables are amended by later decisions. Strike-offs are by far the most common change, and many name a request by the expert. Pick a kind of change, then click any line to replay it and open its page."
     >
       <div className="kinds">
@@ -158,9 +159,7 @@ function EventDetail({ event }) {
     return (
       <span>
         Printed as{' '}
-        <span className="ar" style={{ color: 'var(--muted)' }}>
-          {event.wrong_name || '—'}
-        </span>
+        <span className="ar muted">{event.wrong_name || '—'}</span>
       </span>
     );
   }

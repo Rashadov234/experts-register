@@ -1,3 +1,4 @@
+import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
 
 /** Section links shown as buttons in the hero; the first is highlighted. */
@@ -10,19 +11,8 @@ const SECTION_LINKS = [
   { id: 'archive', label: 'The archive' },
 ];
 
-/** Values shown before data.json has loaded; they are replaced by the live counts. */
-const DEFAULT_TOTALS = {
-  names: 15740,
-  rows: 26542,
-  decisions: 372,
-  scans: 910,
-  branches: 275,
-  firstYear: 1945,
-  lastYear: 2026,
-};
-
 export function Hero({ register }) {
-  const totals = register ? register.totals : DEFAULT_TOTALS;
+  const totals = totalsOf(register);
 
   return (
     <header className="hero" id="top">
@@ -36,7 +26,8 @@ export function Hero({ register }) {
           <p className="lede">
             Decree-law 65 of 1983 lets courts appoint experts, bankruptcy trustees and preventive-settlement supervisors
             only from tables printed in the Official Gazette. These are those tables: every name read from{' '}
-            {formatNumber(totals.decisions)} decisions between {totals.firstYear} and {totals.lastYear}, with the scanned page it was printed on.
+            {formatNumber(totals.decisions)} decisions between {totals.firstYear} and {totals.lastYear}, with the
+            scanned page it was printed on.
           </p>
           <nav className="cta" aria-label="Sections">
             {SECTION_LINKS.map((link, index) => (
@@ -52,7 +43,7 @@ export function Hero({ register }) {
 }
 
 export function KeyFigures({ register }) {
-  const totals = register ? register.totals : DEFAULT_TOTALS;
+  const totals = totalsOf(register);
   const figures = [
     {
       strip: '#0c9fc1',

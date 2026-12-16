@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DECISION_TYPE_NAMES } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
-import { formatDate, formatNumber, normalizeArabic } from '../utils/format.js';
+import { totalsOf } from '../hooks/useRegisterData.js';
+import { formatDate, formatNumber, normalizeArabic, plural } from '../utils/format.js';
 import { decisionSourceUrl } from '../utils/gazette.js';
 import { Pager, Section } from './Shared.jsx';
 
@@ -24,14 +25,15 @@ export function ArchiveSection({ register }) {
     return () => clearTimeout(timer);
   }, [typedQuery]);
 
-  const decisions = register?.decisions ?? [];
+  const decisions = useMemo(() => register?.decisions ?? [], [register]);
 
+  // Decision types, most common first: [[type, count], ...]
   const typeCounts = useMemo(() => {
     const counts = {};
     decisions.forEach((d) => (counts[d.type] = (counts[d.type] || 0) + 1));
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [decisions]);
-  const namedTypes = typeCounts.slice(0, NAMED_TYPE_FILTERS).map(([type]) => type);
+  const namedTypes = useMemo(() => typeCounts.slice(0, NAMED_TYPE_FILTERS).map(([type]) => type), [typeCounts]);
   const otherCount = typeCounts.slice(NAMED_TYPE_FILTERS).reduce((sum, [, n]) => sum + n, 0);
 
   const matches = useMemo(() => {
@@ -75,13 +77,12 @@ export function ArchiveSection({ register }) {
   return (
     <Section
       id="archive"
-      title={`The archive: all ${formatNumber(register?.totals.decisions ?? 372)} decisions`}
+      title={`The archive: all ${formatNumber(totalsOf(register).decisions)} decisions`}
       lede='Everything the Gazette published about the register, newest first. "Names read" counts the rows Gherbal has read from that decision; a dash means none were read from it, usually because it amends names rather than listing them. Most decisions open straight onto their scanned pages.'
     >
       <div className="card archive">
         <div className="actl">
           <input
-            id="aq"
             type="search"
             dir="auto"
             placeholder="Search titles, decision or issue number"
@@ -92,7 +93,7 @@ export function ArchiveSection({ register }) {
               setPage(1);
             }}
           />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <div className="pills">
             {register &&
               typePills.map((pill) => (
                 <button
@@ -106,7 +107,7 @@ export function ArchiveSection({ register }) {
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
+        <div className="hscroll">
           <table className="atable stack">
             <thead>
               <tr>
@@ -153,12 +154,11 @@ export function ArchiveSection({ register }) {
                   <td data-l="Pages">
                     {d.scannedPages.length ? (
                       <button className="scanbtn" onClick={() => openDecision(d.id)}>
-                        {d.scannedPages.length} page{d.scannedPages.length > 1 ? 's' : ''}
+                        {plural(d.scannedPages.length, 'page')}
                       </button>
                     ) : (
                       <a
                         className="scanbtn"
-                        style={{ display: 'inline-block', textDecoration: 'none' }}
                         href={decisionSourceUrl(d)}
                         target="_blank"
                         rel="noreferrer"

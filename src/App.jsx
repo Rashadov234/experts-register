@@ -66,8 +66,8 @@ export default function App() {
       <PersonDialog
         person={openPersonIndex != null ? register?.people[openPersonIndex] : null}
         register={register}
+        isUnderViewer={Boolean(viewerTarget)}
         onClose={closePerson}
-        onOpenDecision={openDecision}
       />
     </DialogContext.Provider>
   );

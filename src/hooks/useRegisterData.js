@@ -4,6 +4,26 @@ import { governorateSlot, normalizeArabic } from '../utils/format.js';
 const DATA_URL = 'data.json';
 
 /**
+ * Counts shown while data.json is still loading, so the page doesn't jump.
+ * Keep them roughly in line with the data; the live counts replace them once it loads.
+ */
+export const PLACEHOLDER_TOTALS = {
+  names: 15738,
+  rows: 26541,
+  decisions: 372,
+  events: 266,
+  scans: 881,
+  branches: 275,
+  firstYear: 1945,
+  lastYear: 2026,
+};
+
+/** The register's totals, or the placeholders while it loads. */
+export function totalsOf(register) {
+  return register ? register.totals : PLACEHOLDER_TOTALS;
+}
+
+/**
  * Turns one compact person row from data.json into a readable object.
  *
  * Row layout in data.json:
@@ -34,16 +54,15 @@ function toPerson(row, index, governorates, branches) {
 
 /**
  * Decision fields in data.json:
- *   did (id), date (issue date), dd (decision date), y (year), iss (issue), pg (first page),
+ *   did (id), date (issue date), dd (decision date, unused here), y (year), iss (issue), pg (first page),
  *   no (decision number), type, t (title), sup (supplement flag), n (names read),
- *   scans (pages we hold a scan of, worked out from data/scans/), missing (pages with no scan),
+ *   scans (pages we hold a scan of, worked out from data/scans/), missing (pages with no scan, unused here),
  *   link (optional: where the decision is online, instead of eljaride.org)
  */
 function toDecision(raw) {
   return {
     id: String(raw.did),
     publishedOn: raw.date,
-    decidedOn: raw.dd,
     year: raw.y,
     issue: raw.iss,
     page: raw.pg,
@@ -116,11 +135,11 @@ function prepare(raw) {
     events: raw.events,
     decisions,
     decisionsById,
-    snapshotDate: raw.snapshot,
     totals: {
       names: people.length,
       rows: people.reduce((sum, p) => sum + p.printings.length, 0),
       decisions: decisions.length,
+      events: raw.events.length,
       scans: decisions.reduce((sum, d) => sum + d.scannedPages.length, 0),
       branches: new Set(people.map((p) => p.branch).filter(Boolean)).size,
       firstYear: Math.min(...decisionYears),

@@ -160,7 +160,7 @@ async function pdfPageCount(path) {
   return (await openPdf(path)).numPages;
 }
 
-/** Draws `source` onto a white canvas `width` px wide, keeping its proportions. */
+/** Makes a white canvas of the given size and lets `draw` paint onto it (white shows through transparent images). */
 async function drawWhite(width, height, draw) {
   const { createCanvas } = await canvas();
   const c = createCanvas(Math.round(width), Math.round(height));

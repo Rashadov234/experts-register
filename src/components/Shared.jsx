@@ -21,17 +21,13 @@ export function GazettePage({ decision, page, className = 'pgv' }) {
 }
 
 /** A page section with the accent-bar heading and the scroll-in fade. */
-export function Section({ id, title, lede, ledeId, children }) {
+export function Section({ id, title, lede, children }) {
   const ref = useReveal();
   return (
     <section className="sec reveal" id={id} ref={ref}>
       <div className="wrap">
         <h2 className="sec-h">{title}</h2>
-        {lede && (
-          <p className="sec-lede" id={ledeId}>
-            {lede}
-          </p>
-        )}
+        {lede && <p className="sec-lede">{lede}</p>}
         {children}
       </div>
     </section>
@@ -62,7 +58,7 @@ export function Pager({ page, pageCount, onChange, children }) {
  * Handles: backdrop click to close, locking page scroll, focusing the close button,
  * and giving focus back to whatever was focused before it opened.
  */
-export function Overlay({ id, isOpen, onClose, label, zIndex, boxStyle, children }) {
+export function Overlay({ isOpen, onClose, label, zIndex, boxStyle, children }) {
   const previousFocus = useRef(null);
   const boxRef = useRef(null);
 
@@ -81,7 +77,6 @@ export function Overlay({ id, isOpen, onClose, label, zIndex, boxStyle, children
   return (
     <div
       className={`ov${isOpen ? ' show' : ''}`}
-      id={id}
       role="dialog"
       aria-modal="true"
       aria-label={label}

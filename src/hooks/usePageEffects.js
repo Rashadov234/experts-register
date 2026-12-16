@@ -33,25 +33,7 @@ export function useClickRipple() {
  * Use: const ref = useReveal(); <section ref={ref} className="reveal">
  */
 export function useReveal() {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          element.classList.add('in');
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+  const ref = useOnFirstVisible(() => ref.current.classList.add('in'), 0.08);
   return ref;
 }
 

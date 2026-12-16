@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EVENT_KINDS } from '../constants/labels.js';
+import { useDialogs } from '../context/DialogContext.jsx';
 import { branchEnglishName, branchLabel, formatDate, governorateColor, governorateName } from '../utils/format.js';
 import { decisionSourceLabel, decisionSourceUrl } from '../utils/gazette.js';
 import { GazettePage, Overlay } from './Shared.jsx';
@@ -38,7 +39,7 @@ export function GazetteViewer({ target, onClose }) {
     setPageIndex(index);
   }
 
-  // Keyboard: Escape closes, arrows turn pages.
+  // Keyboard: Escape closes, arrows turn pages. Re-subscribes on every render so goTo sees the current page.
   useEffect(() => {
     if (!target) return undefined;
     function handleKey(event) {
@@ -53,7 +54,7 @@ export function GazetteViewer({ target, onClose }) {
   const page = pages[pageIndex];
 
   return (
-    <Overlay id="viewer" isOpen={Boolean(target)} onClose={onClose} label="Gazette page viewer" zIndex={70}>
+    <Overlay isOpen={Boolean(target)} onClose={onClose} label="Gazette page viewer" zIndex={70}>
       {decision && (
         <>
           <div className="bar">
@@ -99,7 +100,7 @@ export function GazetteViewer({ target, onClose }) {
             </button>
           </div>
 
-          <div className="vscroll" id="vs">
+          <div className="vscroll">
             {pages.length ? (
               <div
                 key={`${decision.id}-${page}`} // remount so the page-in animation replays
@@ -109,30 +110,30 @@ export function GazetteViewer({ target, onClose }) {
                 <GazettePage decision={decision} page={page} className="pgv" />
               </div>
             ) : (
-              <p className="note" style={{ padding: '40px 10px' }}>
+              <p className="note vempty">
                 We hold no scan of this decision. Use the link below to see it online.
               </p>
             )}
           </div>
 
-          <div className="strip-thumbs" id="vth" style={{ display: pages.length > 1 ? 'flex' : 'none' }}>
-            {pages.map((p, i) => (
-              <button
-                key={p}
-                ref={i === pageIndex ? activeThumbRef : undefined}
-                className={i === pageIndex ? 'on' : undefined}
-                aria-label={`Page ${p}`}
-                onClick={() => goTo(i)}
-              >
-                <GazettePage decision={decision} page={p} className="pgt" />
-              </button>
-            ))}
-          </div>
+          {pages.length > 1 && (
+            <div className="strip-thumbs">
+              {pages.map((p, i) => (
+                <button
+                  key={p}
+                  ref={i === pageIndex ? activeThumbRef : undefined}
+                  className={i === pageIndex ? 'on' : undefined}
+                  aria-label={`Page ${p}`}
+                  onClick={() => goTo(i)}
+                >
+                  <GazettePage decision={decision} page={p} className="pgt" />
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="vfoot">
-            <span className="ar" style={{ fontWeight: 600 }}>
-              {decision.title}
-            </span>
+            <span className="ar vtitle">{decision.title}</span>
             <a href={decisionSourceUrl(decision)} target="_blank" rel="noreferrer">
               {decisionSourceLabel(decision)} ↗
             </a>
@@ -146,40 +147,33 @@ export function GazetteViewer({ target, onClose }) {
 /**
  * "Where this name was printed": every printing of a name and every change made to it,
  * each with a button to open its Gazette page.
+ * `isUnderViewer` is true while the page viewer is open on top of it; Escape then closes only the viewer.
  */
-export function PersonDialog({ person, register, onClose, onOpenDecision }) {
-  // Escape closes this dialog only when the viewer (which sits on top) is not open.
+export function PersonDialog({ person, register, isUnderViewer, onClose }) {
   useEffect(() => {
-    if (!person) return undefined;
+    if (!person || isUnderViewer) return undefined;
     function handleKey(event) {
-      if (event.key === 'Escape' && !document.getElementById('viewer').classList.contains('show')) onClose();
+      if (event.key === 'Escape') onClose();
     }
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [person, onClose]);
+  }, [person, isUnderViewer, onClose]);
 
   return (
-    <Overlay
-      id="pview"
-      isOpen={Boolean(person)}
-      onClose={onClose}
-      label="Name details"
-      boxStyle={{ width: 'min(640px,100%)' }}
-    >
+    <Overlay isOpen={Boolean(person)} onClose={onClose} label="Name details" boxStyle={{ width: 'min(640px,100%)' }}>
       <div className="bar">
         <span className="tt">Where this name was printed</span>
         <button className="ib" aria-label="Close" data-close onClick={onClose}>
           ✕
         </button>
       </div>
-      <div className="pbody" id="pbody">
-        {person && <PersonDetails person={person} register={register} onOpenDecision={onOpenDecision} />}
-      </div>
+      <div className="pbody">{person && <PersonDetails person={person} register={register} />}</div>
     </Overlay>
   );
 }
 
-function PersonDetails({ person, register, onOpenDecision }) {
+function PersonDetails({ person, register }) {
+  const { openDecision } = useDialogs();
   const printings = [...person.printings].sort((a, b) => a.year - b.year);
   const events = person.eventIndexes.map((i) => register.events[i]);
   const englishBranch = branchEnglishName(person.branch);
@@ -188,7 +182,7 @@ function PersonDetails({ person, register, onOpenDecision }) {
   function openSource(decisionId, page) {
     const decision = register.decisionsById.get(String(decisionId));
     if (!decision) return;
-    if (decision.scannedPages.length) onOpenDecision(decision.id, page);
+    if (decision.scannedPages.length) openDecision(decision.id, page);
     else window.open(decisionSourceUrl(decision), '_blank');
   }
 
@@ -198,7 +192,7 @@ function PersonDetails({ person, register, onOpenDecision }) {
   return (
     <>
       <h3 className="ar">{person.name}</h3>
-      <p className="note" style={{ margin: '4px 0 12px' }}>
+      <p className="note pmeta">
         <i className="dot" style={{ background: governorateColor(person.governorateSlot) }} />{' '}
         {governorateName(person.governorate)} · {branchLabel(person.branch)}
         {englishBranch && person.branch && (
@@ -230,9 +224,7 @@ function PersonDetails({ person, register, onOpenDecision }) {
 
       {events.map((event, i) => (
         <div className="pt" key={`e${i}`}>
-          <span className="y" style={{ fontSize: 15 }}>
-            {event.year}
-          </span>
+          <span className="y small">{event.year}</span>
           <span>
             <span className={`badge ${EVENT_KINDS[event.kind].badgeClass}`}>{EVENT_KINDS[event.kind].label}</span>{' '}
             decision {event.dec_no || '—'}, {formatDate(event.dec_date)}

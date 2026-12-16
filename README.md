@@ -51,11 +51,11 @@ src/
   constants/labels.js    Re-exports data/labels.json, plus the status flags
   utils/format.js        Number/date formatting, Arabic name normalisation, label helpers
   utils/gazette.js       Page image URLs, and each decision's link (its own `link`, else eljaride.org)
-  hooks/useRegisterData.js   Loads data.json (with progress) and turns rows into readable objects
-  hooks/usePageEffects.js    Click ripple, scroll-in reveal, active nav section, first-visible trigger
+  hooks/useRegisterData.js   Loads data.json (with progress), turns rows into readable objects, loading placeholders
+  hooks/usePageEffects.js    Click ripple, scroll-in reveal, first-visible trigger
   context/DialogContext.jsx  openDecision() / openPerson() available to every component
   components/
-    Header.jsx           Navy strip, sticky nav, hero, key figures
+    Header.jsx           Navy strip, hero with section links, key figures
     crowd/               "Every dot is a name": section, canvas engine, the five groupings
     YearsSection.jsx     Year-by-year timeline and the dealt-out decision cards
     BranchesSection.jsx  Branch mosaic with expanding tiles
@@ -97,19 +97,117 @@ Common changes:
 
 ## Scanned pages
 
-Each decision's pages live in a folder named after its `id` in `decisions.json`, e.g. `data/scans/67186/`.
-Which pages a decision has is worked out from these files, so there is nothing to update in the JSON.
+The page viewer, the thumbnails on the decision cards, the "N pages" buttons in the archive and the "Open page"
+buttons in a person's details all show scanned Official Gazette pages. This section explains where those scans
+come from and how to manage them.
 
-| To | Do this |
+### How it works
+
+There are three `scans` folders. **You only ever edit the first one.**
+
+| Folder | What it holds | Made by | In git |
+| --- | --- | --- | --- |
+| `data/scans/` | **The originals**: the files you add, as JPG, PNG, WebP or PDF | You | Yes |
+| `public/scans/` | What the site serves: every page as a JPEG, plus a small thumbnail | `npm run data` | No |
+| `dist/scans/` | A copy of `public/scans/` inside the built site | `npm run build` | No |
+
+```
+data/scans/825/1917.jpg   ──npm run data──▶   public/scans/825/1917.jpg     the page
+                                              public/scans/825/1917.t.jpg   its 120 px wide thumbnail
+```
+
+When you run `npm run data` (it also runs first in `npm run dev` and `npm run build`), the script
+[scripts/build-scans.mjs](scripts/build-scans.mjs):
+
+1. Reads every folder in `data/scans/` and works out which pages each decision has.
+   There is no list of pages to update in the JSON: the files are the list.
+2. Copies JPEGs as they are, converts PNG and WebP to JPEG, and renders each PDF page as a 1300 px wide JPEG.
+3. Makes a 120 px wide thumbnail of every page.
+4. Deletes anything in `public/scans/` that no longer has an original.
+
+It only redoes pages whose original changed, which it tracks in `public/scans/.manifest.json`. The first run takes about
+ten seconds; later runs take about one second.
+
+`public/scans/` and `dist/` are rebuilt from `data/scans/` every time, so editing them by hand is pointless:
+your changes would be overwritten or deleted. On Vercel the build runs `npm run build`, which runs
+`npm run data` first, so the scans are made there from the `data/scans/` you pushed.
+
+### Folder and file names
+
+**Folder: the decision's `id`.** Each decision's pages go in `data/scans/<id>/`, where `<id>` is the decision's
+`"id"` in `data/decisions.json`. The id is the decision's record number in Gherbal's database, not a number
+printed in the Gazette, so look it up in `decisions.json` by `year`, `issue`, `number` or `title`:
+
+```json
+{
+  "id": "825",          ← the folder name: data/scans/825/
+  "year": 2009,
+  "issue": "15",
+  "page": 1917,         ← the decision's first page
+  "number": "207",
+  ...
+}
+```
+
+**File: the Gazette page number** as printed on the page, not 1, 2, 3:
+
+| File | Means |
 | --- | --- |
-| Add one page | Save it as `data/scans/<id>/<page number>.jpg` (`.png` and `.webp` work too), e.g. `6654.jpg` |
-| Add several pages from a PDF | Save it as `data/scans/<id>/<first page number>.pdf`; its pages are numbered on from there, so `6654.pdf` with 3 pages gives 6654, 6655 and 6656 |
-| Replace a page | Overwrite its file. To fix one page of a PDF, add that page as an image: an image wins over the PDF |
-| Remove a page | Delete its file (or the PDF) |
+| `1917.jpg`, `1917.jpeg`, `1917.png`, `1917.webp` | Page 1917 |
+| `1917.pdf` | A PDF whose first page is page 1917. Its other pages follow on, so a 3-page PDF gives 1917, 1918 and 1919 |
 
-Then run `npm run data`. It turns PDFs into page images, makes a thumbnail of every page, and writes them to
-`public/scans/`. It only redoes pages whose source changed, so after the first run it takes about a second.
-A file with any other name, or a folder that doesn't match a decision, stops the build with a message.
+Upper- or lower-case extensions both work. System files (`.DS_Store`, `Thumbs.db`, `desktop.ini`) are ignored.
+Anything else stops the build.
+
+### Add pages
+
+- **One page:** save it as `data/scans/<id>/<page>.jpg`, for example `data/scans/825/1917.jpg`.
+  Create the folder if the decision has no scans yet.
+- **Several pages at once:** save them as one PDF named after the first page, for example
+  `data/scans/825/1917.pdf`. The pages must be consecutive and in order.
+- **A decision that isn't on the site yet:** add it to `data/decisions.json` first, then add its folder.
+  A folder whose name is not a decision id stops the build.
+
+Then run `npm run data` and reload the page.
+
+Pages should match the data. A person's printing (`page` in `people.json`) and an event (`page` in
+`events.json`) open the viewer on that page number. If the decision has no scan of it, the viewer opens
+on the decision's first scanned page instead.
+
+### Update (replace) a page
+
+- **An image page:** overwrite the file with the new one, keeping the same name.
+- **A page inside a PDF:** add that single page as an image next to the PDF, for example `1918.jpg` beside
+  `1917.pdf`. An image always wins over the same page in a PDF, so the rest of the PDF is still used.
+- **A whole PDF:** overwrite it. If the new PDF has fewer pages, the pages it no longer covers disappear
+  from the site.
+- **A page with the wrong number:** rename the file to the right page number.
+
+### Remove pages
+
+- **One page:** delete its file. To drop one page of a PDF, replace the PDF with one that leaves the page out.
+- **All of a decision's scans:** delete its folder, `data/scans/<id>/`. The decision stays on the site.
+  Without scans, its archive row and the buttons that point to it open its source online instead: the
+  decision's `link` in `decisions.json` if it has one, otherwise its issue on eljaride.org. Its card
+  shows "No scan held".
+- **The decision itself:** delete its folder, its entry in `decisions.json`, and every printing or event that
+  points to it (see "Updating the data").
+
+Then run `npm run data`. The matching files in `public/scans/` are deleted for you.
+
+### When the build stops
+
+`npm run data` checks the scans before writing anything. If something is wrong, it lists every problem,
+stops, and leaves the site as it was. The messages say what to fix:
+
+| Message | Fix |
+| --- | --- |
+| `scans/<id>/: no decision with id <id> in decisions.json` | Rename the folder to a real decision id, or add the decision |
+| `scans/<id>/<file>: name it <page number>.jpg, .png, .webp or .pdf` | Rename the file to its page number |
+| `scans/<file>: put scans in a folder named after the decision id` | Move the file into its decision's folder |
+| `page <n> has more than one image` | Two images for one page, such as `12.jpg` and `12.png`: keep one |
+| `page <n> is in both <a>.pdf and <b>.pdf` | Two PDFs overlap: trim one, or fix their starting page numbers |
+| `could not read this PDF` | The PDF is damaged or password-protected: export it again |
 
 Counts on the page (names, decisions, branches, year range) are worked out from the data, so they update on
 their own. Names, branches and titles are kept exactly as the Gazette printed them (Arabic).

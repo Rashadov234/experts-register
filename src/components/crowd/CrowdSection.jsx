@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOVERNORATE_ORDER } from '../../constants/labels.js';
+import { totalsOf } from '../../hooks/useRegisterData.js';
 import { formatNumber, governorateColor, governorateName } from '../../utils/format.js';
 import { Section } from '../Shared.jsx';
 import { createCrowdCanvas } from './crowdCanvas.js';
@@ -61,7 +62,7 @@ export function CrowdSection({ register, onSelectCluster }) {
     <Section
       id="crowd"
       title="Every dot is a name"
-      lede="One dot for each of the 15,740 people on the register, colored by governorate. Regroup them, then click any cluster to open its names in the search below."
+      lede={`One dot for each of the ${formatNumber(totalsOf(register).names)} people on the register, colored by governorate. Regroup them, then click any cluster to open its names in the search below.`}
     >
       <div className="card stage">
         <div className="modes" role="tablist" aria-label="Group the names by">

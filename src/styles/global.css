@@ -1,6 +1,6 @@
 /*
  * Styles for the whole page, in the Monaqasa theme (navy #1e3a5f, cyan #0c9fc1, Cairo font).
- * Order follows the page: theme tokens & base → nav & hero → dot field → timeline → branches →
+ * Order follows the page: theme tokens & base → hero → dot field → timeline → branches →
  * changes ledger → finder → archive → footer → dialogs.
  * Colours use light-dark() so the page follows the visitor's light or dark setting.
  */
@@ -157,6 +157,20 @@ button {
   max-width: 70ch;
   margin: 10px 0 22px;
   font-size: 16.5px;
+}
+.muted {
+  color: var(--muted);
+}
+.ar.ltr {
+  direction: ltr;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hscroll {
+  overflow-x: auto;
 }
 .note {
   color: var(--muted);
@@ -457,15 +471,6 @@ button {
   white-space: nowrap;
   overflow: visible;
 }
-.tl-lab {
-  position: absolute;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
 .yearpanel {
   margin-top: 16px;
   padding: 18px;
@@ -667,10 +672,23 @@ button {
   text-align: end;
   font-weight: 800;
 }
+.tdet-h {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.tdet-note {
+  margin-top: 10px;
+}
 .namelist {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.branch-chip {
+  border: 0.8px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
 }
 .namelist button {
   border: 0.8px solid var(--line-strong);
@@ -785,12 +803,6 @@ button {
   font-size: 12.5px;
   margin-top: 2px;
 }
-.kind .demo {
-  margin-top: 10px;
-  font-size: 14px;
-  height: 24px;
-  position: relative;
-}
 .ledger {
   margin-top: 14px;
   padding: 6px 0;
@@ -812,14 +824,10 @@ button {
   border-bottom: 0;
 }
 .lname {
-  position: relative;
   font-weight: 700;
   font-size: 15.5px;
   width: max-content;
   max-width: 100%;
-}
-.lname s {
-  text-decoration: none;
 }
 .lwhat {
   font-size: 13.5px;
@@ -1102,6 +1110,10 @@ button {
   min-height: 38px;
   white-space: nowrap;
 }
+a.scanbtn {
+  display: inline-block;
+  text-decoration: none;
+}
 .scanbtn:disabled {
   color: var(--faint);
   cursor: default;
@@ -1234,6 +1246,12 @@ footer a {
     transform: translateX(calc(var(--dir, 1) * 30px));
   }
 }
+.vempty {
+  padding: 40px 10px;
+}
+.vtitle {
+  font-weight: 600;
+}
 .vfoot {
   padding: 10px 14px;
   border-top: 0.8px solid var(--line);
@@ -1312,4 +1330,10 @@ footer a {
   font-weight: 800;
   font-size: 18px;
   color: var(--accent);
+}
+.pt .y.small {
+  font-size: 15px;
+}
+.pmeta {
+  margin: 4px 0 12px;
 }

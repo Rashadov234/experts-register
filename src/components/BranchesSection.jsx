@@ -74,7 +74,7 @@ export function BranchesSection({ register }) {
   }
 
   return (
-    <Section id="branches" title="Four branches hold two-thirds of the register" lede={lede} ledeId="br-lede">
+    <Section id="branches" title="Four branches hold two-thirds of the register" lede={lede}>
       <div className="mosaic">
         {branchGroups && (
           <>
@@ -144,7 +144,7 @@ function Tile({
       </span>
       <h3>{title}</h3>
       {subtitle && (
-        <span className="ar" style={subtitleIsEnglish ? { direction: 'ltr' } : undefined}>
+        <span className={subtitleIsEnglish ? 'ar ltr' : 'ar'}>
           {subtitle}
         </span>
       )}
@@ -189,7 +189,7 @@ function TileDetails({ people, smallBranches }) {
   return (
     <>
       <div>
-        <h3 style={{ fontSize: 15, marginBottom: 6 }}>By governorate</h3>
+        <h3 className="tdet-h">By governorate</h3>
         {GOVERNORATE_ORDER.map((name, slot) => (
           <div className="hb" key={name}>
             <span>{governorateName(name)}</span>
@@ -204,32 +204,21 @@ function TileDetails({ people, smallBranches }) {
             <b>{formatNumber(countBySlot[slot])}</b>
           </div>
         ))}
-        <p className="note" style={{ marginTop: 10 }}>
-          Most printed in: {topYears}.
-        </p>
+        <p className="note tdet-note">Most printed in: {topYears}.</p>
       </div>
 
       <div>
         {smallBranches ? (
           <>
-            <h3 style={{ fontSize: 15, marginBottom: 6 }}>The smaller branches</h3>
+            <h3 className="tdet-h">The smaller branches</h3>
             <div className="namelist">
               {smallBranches.slice(0, SMALL_BRANCHES_SHOWN).map((group) => (
-                <span
-                  key={group.key}
-                  className="ar"
-                  style={{
-                    border: '.8px solid var(--line-strong)',
-                    borderRadius: 999,
-                    padding: '3px 10px',
-                    fontSize: 13,
-                  }}
-                >
+                <span key={group.key} className="ar branch-chip">
                   {group.name} · {group.people.length}
                 </span>
               ))}
             </div>
-            <p className="note" style={{ marginTop: 8 }}>
+            <p className="note tdet-note">
               {smallBranches.length > SMALL_BRANCHES_SHOWN &&
                 `And ${smallBranches.length - SMALL_BRANCHES_SHOWN} more. `}
               Each is searchable by branch in "Find a name".
@@ -237,7 +226,7 @@ function TileDetails({ people, smallBranches }) {
           </>
         ) : (
           <>
-            <h3 style={{ fontSize: 15, marginBottom: 6 }}>
+            <h3 className="tdet-h">
               Some of its names <span className="note">(a random draw; click one)</span>
             </h3>
             <div className="namelist">
