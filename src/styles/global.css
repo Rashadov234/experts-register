@@ -2,54 +2,45 @@
  * Styles for the whole page, in the Monaqasa theme (navy #1e3a5f, cyan #0c9fc1, Cairo font).
  * Order follows the page: theme tokens & base → hero → dot field → timeline → branches →
  * changes ledger → finder → archive → dialogs.
- * Colours use light-dark() so the page follows the visitor's light or dark setting.
+ * Light theme only: the page keeps these colours whatever the visitor's system setting.
  */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --navy: #1e3a5f;
   --accent: #0c9fc1;
   --accent-2: #5bb2c6;
   --accent-deep: #0a7f9c;
-  --accent-soft: light-dark(#e8f4f8, #12344a);
+  --accent-soft: #e8f4f8;
   --accent-grad: linear-gradient(135deg, #0c9fc1 0%, #5bb2c6 100%);
   --glow: 0 4px 12px rgb(12 159 193/0.14);
-  --page: light-dark(#ffffff, #0b1828);
-  --tint: light-dark(#f8fbfc, #0f2034);
-  --surface: light-dark(#ffffff, #0f1f33);
-  --wash: light-dark(
-    linear-gradient(135deg, #f2fafc 0%, #ffffff 55%),
-    linear-gradient(135deg, #10263d 0%, #0b1828 60%)
-  );
-  --ink: light-dark(#1e3a5f, #e6eef6);
-  --body: light-dark(#475569, #b6c4d3);
-  --muted: light-dark(#64748b, #8fa1b5);
-  --faint: light-dark(#94a3b8, #5f7189);
-  --line: light-dark(#eef2f6, #1d3149);
-  --line-strong: light-dark(#e3ebf1, #27405c);
+  --page: #ffffff;
+  --tint: #f8fbfc;
+  --surface: #ffffff;
+  --wash: linear-gradient(135deg, #f2fafc 0%, #ffffff 55%);
+  --ink: #1e3a5f;
+  --body: #475569;
+  --muted: #64748b;
+  --faint: #94a3b8;
+  --line: #eef2f6;
+  --line-strong: #e3ebf1;
   --green: #57b384;
-  --green-soft: light-dark(#e7f8ee, #123526);
+  --green-soft: #e7f8ee;
   --red: #df8080;
-  --red-ink: light-dark(#c25b5b, #e48c8c);
-  --red-soft: light-dark(#fdeeee, #3a1b20);
+  --red-ink: #c25b5b;
+  --red-soft: #fdeeee;
   --amber: #f59e0b;
-  --amber-soft: light-dark(#fff5e6, #3a2a0c);
+  --amber-soft: #fff5e6;
   --purple: #9a89cf;
   --gold: #dda85c;
   --shadow: 0 1px 2px rgb(16 24 40/0.04);
   --g0: #0c9fc1;
-  --g1: light-dark(#f59e0b, #c9850a);
+  --g1: #f59e0b;
   --g2: #9a89cf;
   --g3: #57b384;
   --g4: #c25b5b;
   --g5: #4a6fb5;
-  --g6: light-dark(#b8c2ce, #56677d);
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
+  --g6: #b8c2ce;
 }
 * {
   box-sizing: border-box;
@@ -438,9 +429,6 @@ button {
   border-radius: 50%;
   background: var(--navy);
   opacity: 0.55;
-}
-:root[data-theme='dark'] .yr .stamps i {
-  background: #8fb7d8;
 }
 .yr:hover .bar,
 .yr.on .bar {
@@ -934,14 +922,11 @@ button {
 }
 .b-fix {
   background: var(--amber-soft);
-  color: light-dark(#b45309, #f6b04a);
+  color: #b45309;
 }
 .b-add {
   background: var(--green-soft);
-  color: light-dark(#2f8a5c, #7fd3a6);
-}
-:root[data-theme='dark'] .b-move {
-  color: #6fd0e8;
+  color: #2f8a5c;
 }
 .pager {
   display: flex;
@@ -1224,7 +1209,7 @@ a.scanbtn {
 }
 .vscroll {
   overflow: auto;
-  background: light-dark(#eef2f6, #0a1422);
+  background: #eef2f6;
   flex: 1;
   text-align: center;
   padding: 12px;

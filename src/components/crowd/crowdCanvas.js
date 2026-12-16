@@ -46,9 +46,9 @@ export function createCrowdCanvas(canvas, people) {
   let grouping = null;
   let animationStart = 0;
   let animating = false;
-  let colors = readColors();
+  const colors = readColors();
 
-  /* ---------- colours (resolved through the DOM so light-dark() theme values work) ---------- */
+  /* ---------- colours (read from the CSS variables in global.css, so the stylesheet stays the one place to change them) ---------- */
   function resolveColor(cssVariable) {
     const probe = document.createElement('i');
     probe.style.display = 'none';
@@ -159,7 +159,7 @@ export function createCrowdCanvas(canvas, people) {
     }
   }
 
-  /** Redraws the current layout without animating (after a resize or theme change). */
+  /** Redraws the current layout without animating (after a resize). */
   function redrawInPlace() {
     startX.set(targetX);
     startY.set(targetY);
@@ -202,16 +202,6 @@ export function createCrowdCanvas(canvas, people) {
   });
   resizeObserver.observe(canvas);
 
-  // Re-read the colours when the system or the viewer switches light/dark.
-  const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  const onThemeChange = () => {
-    colors = readColors();
-    if (grouping) redrawInPlace();
-  };
-  colorSchemeQuery.addEventListener('change', onThemeChange);
-  const themeObserver = new MutationObserver(onThemeChange);
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
   measure();
 
   return {
@@ -219,8 +209,6 @@ export function createCrowdCanvas(canvas, people) {
     clusterAt,
     destroy() {
       resizeObserver.disconnect();
-      themeObserver.disconnect();
-      colorSchemeQuery.removeEventListener('change', onThemeChange);
     },
   };
 }
