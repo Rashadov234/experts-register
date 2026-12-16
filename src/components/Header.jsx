@@ -8,7 +8,6 @@ const SECTION_LINKS = [
   { id: 'moves', label: 'After print' },
   { id: 'find', label: 'Find a name' },
   { id: 'archive', label: 'The archive' },
-  { id: 'method', label: 'Method' },
 ];
 
 /** Values shown before data.json has loaded; they are replaced by the live counts. */

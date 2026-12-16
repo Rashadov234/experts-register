@@ -1,7 +1,7 @@
 /*
  * Styles for the whole page, in the Monaqasa theme (navy #1e3a5f, cyan #0c9fc1, Cairo font).
  * Order follows the page: theme tokens & base → nav & hero → dot field → timeline → branches →
- * changes ledger → finder → archive → method & footer → dialogs.
+ * changes ledger → finder → archive → footer → dialogs.
  * Colours use light-dark() so the page follows the visitor's light or dark setting.
  */
 
@@ -1141,19 +1141,6 @@ button {
     display: none;
   }
 }
-.method {
-  padding: 22px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px 32px;
-}
-.method h3 {
-  font-size: 16px;
-  margin-bottom: 4px;
-}
-.method p {
-  font-size: 14.5px;
-}
 footer {
   margin-top: 56px;
   background: var(--navy);
@@ -1163,11 +1150,6 @@ footer {
 }
 footer a {
   color: #8fd6ea;
-}
-@media (max-width: 760px) {
-  .method {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ov {
   position: fixed;
