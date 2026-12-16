@@ -1,7 +1,7 @@
-import { useActiveSection } from '../hooks/usePageEffects.js';
 import { formatNumber } from '../utils/format.js';
 
-const NAV_LINKS = [
+/** Section links shown as buttons in the hero; the first is highlighted. */
+const SECTION_LINKS = [
   { id: 'crowd', label: 'The crowd' },
   { id: 'years', label: 'The years' },
   { id: 'branches', label: 'Branches' },
@@ -10,7 +10,6 @@ const NAV_LINKS = [
   { id: 'archive', label: 'The archive' },
   { id: 'method', label: 'Method' },
 ];
-const NAV_IDS = NAV_LINKS.map((link) => link.id);
 
 /** Values shown before data.json has loaded; they are replaced by the live counts. */
 const DEFAULT_TOTALS = {
@@ -23,32 +22,12 @@ const DEFAULT_TOTALS = {
   lastYear: 2026,
 };
 
-export function NavBar() {
-  const activeId = useActiveSection(NAV_IDS);
-  return (
-    <>
-      <div className="strip" />
-      <nav className="nav" aria-label="Sections">
-        <div className="wrap">
-          <a className="brand" href="#top">
-            Gherbal · Experts
-          </a>
-          {NAV_LINKS.map((link) => (
-            <a key={link.id} href={`#${link.id}`} className={activeId === link.id ? 'on' : undefined}>
-              {link.label}
-            </a>
-          ))}
-        </div>
-      </nav>
-    </>
-  );
-}
-
 export function Hero({ register }) {
   const totals = register ? register.totals : DEFAULT_TOTALS;
 
   return (
     <header className="hero" id="top">
+      <div className="strip" />
       <div className="wrap">
         <div>
           <div className="eyebrow">Gherbal Initiative · Open data, retold</div>
@@ -60,22 +39,13 @@ export function Hero({ register }) {
             only from tables printed in the Official Gazette. These are those tables: every name read from{' '}
             {formatNumber(totals.decisions)} decisions between {totals.firstYear} and {totals.lastYear}, with the scanned page it was printed on.
           </p>
-          <div className="cta">
-            <a
-              className="pill on press"
-              href="#crowd"
-              style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
-            >
-              Explore the crowd
-            </a>
-            <a
-              className="pill press"
-              href="#find"
-              style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
-            >
-              Find a name
-            </a>
-          </div>
+          <nav className="cta" aria-label="Sections">
+            {SECTION_LINKS.map((link, index) => (
+              <a key={link.id} className={index === 0 ? 'pill on press' : 'pill press'} href={`#${link.id}`}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
     </header>

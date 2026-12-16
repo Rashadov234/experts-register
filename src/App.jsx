@@ -4,7 +4,7 @@ import { BranchesSection } from './components/BranchesSection.jsx';
 import { CrowdSection } from './components/crowd/CrowdSection.jsx';
 import { GazetteViewer, PersonDialog } from './components/Dialogs.jsx';
 import { FinderSection } from './components/FinderSection.jsx';
-import { Hero, KeyFigures, NavBar } from './components/Header.jsx';
+import { Hero, KeyFigures } from './components/Header.jsx';
 import { Footer, MethodSection } from './components/MethodSection.jsx';
 import { MovesSection } from './components/MovesSection.jsx';
 import { YearsSection } from './components/YearsSection.jsx';
@@ -14,7 +14,7 @@ import { useRegisterData } from './hooks/useRegisterData.js';
 
 /**
  * Page layout, top to bottom:
- *   NavBar · Hero · KeyFigures
+ *   Hero (with section links) · KeyFigures
  *   Crowd (dot field) · Years (timeline) · Branches (mosaic) · Moves (changes after print)
  *   Finder (name search) · Archive (all decisions) · Method · Footer
  * plus two dialogs: the Gazette page viewer and the person details.
@@ -51,7 +51,6 @@ export default function App() {
 
   return (
     <DialogContext.Provider value={dialogs}>
-      <NavBar />
       <Hero register={register} />
       <KeyFigures register={register} />
 

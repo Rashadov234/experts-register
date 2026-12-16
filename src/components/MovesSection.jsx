@@ -158,7 +158,7 @@ function EventDetail({ event }) {
     return (
       <span>
         Printed as{' '}
-        <span className="ar" style={{ textDecoration: 'line-through', color: 'var(--muted)' }}>
+        <span className="ar" style={{ color: 'var(--muted)' }}>
           {event.wrong_name || '—'}
         </span>
       </span>
