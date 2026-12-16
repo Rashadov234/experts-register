@@ -1,7 +1,7 @@
 /*
  * Styles for the whole page, in the Monaqasa theme (navy #1e3a5f, cyan #0c9fc1, Cairo font).
  * Order follows the page: theme tokens & base → hero → dot field → timeline → branches →
- * changes ledger → finder → archive → footer → dialogs.
+ * changes ledger → finder → archive → dialogs.
  * Colours use light-dark() so the page follows the visitor's light or dark setting.
  */
 
@@ -136,6 +136,9 @@ button {
 }
 .sec {
   padding: 64px 0 8px;
+}
+.sec:last-of-type {
+  padding-bottom: 64px; /* space below the last section, at the end of the page */
 }
 .sec-h {
   position: relative;
@@ -713,11 +716,14 @@ button {
   background: var(--surface);
   color: var(--ink);
   font-size: 18px;
+  line-height: 1;
+  padding: 0;
   display: none;
+  place-items: center;
   z-index: 2;
 }
 .tile.open .tclose {
-  display: block;
+  display: grid; /* grid + place-items centres the ✕ in the circle */
 }
 .tile.open .v {
   top: 10px;
@@ -1153,16 +1159,6 @@ a.scanbtn {
     display: none;
   }
 }
-footer {
-  margin-top: 56px;
-  background: var(--navy);
-  color: #cfe3f0;
-  padding: 26px 0;
-  font-size: 13.5px;
-}
-footer a {
-  color: #8fd6ea;
-}
 .ov {
   position: fixed;
   inset: 0;
@@ -1248,9 +1244,6 @@ footer a {
 }
 .vempty {
   padding: 40px 10px;
-}
-.vtitle {
-  font-weight: 600;
 }
 .vfoot {
   padding: 10px 14px;

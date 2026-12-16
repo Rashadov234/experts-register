@@ -133,7 +133,6 @@ export function GazetteViewer({ target, onClose }) {
           )}
 
           <div className="vfoot">
-            <span className="ar vtitle">{decision.title}</span>
             <a href={decisionSourceUrl(decision)} target="_blank" rel="noreferrer">
               {decisionSourceLabel(decision)} ↗
             </a>

@@ -62,7 +62,6 @@ src/
     MovesSection.jsx     Strike-offs, transfers, corrections and additions, with replay animations
     FinderSection.jsx    Search across all names
     ArchiveSection.jsx   Table of all decisions
-    Footer.jsx           Page footer
     Dialogs.jsx          Gazette page viewer and "Where this name was printed"
     Shared.jsx           GazettePage, Section, Pager, Overlay
     icons.jsx            Icons for the four kinds of change

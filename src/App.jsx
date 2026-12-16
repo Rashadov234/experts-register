@@ -5,7 +5,6 @@ import { CrowdSection } from './components/crowd/CrowdSection.jsx';
 import { GazetteViewer, PersonDialog } from './components/Dialogs.jsx';
 import { FinderSection } from './components/FinderSection.jsx';
 import { Hero, KeyFigures } from './components/Header.jsx';
-import { Footer } from './components/Footer.jsx';
 import { MovesSection } from './components/MovesSection.jsx';
 import { YearsSection } from './components/YearsSection.jsx';
 import { DialogContext } from './context/DialogContext.jsx';
@@ -16,7 +15,7 @@ import { useRegisterData } from './hooks/useRegisterData.js';
  * Page layout, top to bottom:
  *   Hero (with section links) · KeyFigures
  *   Crowd (dot field) · Years (timeline) · Branches (mosaic) · Moves (changes after print)
- *   Finder (name search) · Archive (all decisions) · Footer
+ *   Finder (name search) · Archive (all decisions)
  * plus two dialogs: the Gazette page viewer and the person details.
  *
  * Sections render immediately and fill in once data.json has loaded (`register` is null until then).
@@ -60,7 +59,6 @@ export default function App() {
       <MovesSection register={register} />
       <FinderSection register={register} loadState={loadState} preset={finderPreset} />
       <ArchiveSection register={register} />
-      <Footer />
 
       <GazetteViewer target={viewerTarget} onClose={closeViewer} />
       <PersonDialog
