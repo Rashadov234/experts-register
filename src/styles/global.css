@@ -860,22 +860,6 @@ button {
 .lname s {
   text-decoration: none;
 }
-.strike::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 52%;
-  height: 2px;
-  background: var(--red-ink);
-  transform: scaleX(0);
-  transform-origin: right;
-  animation: strike 0.6s 0.1s forwards;
-}
-@keyframes strike {
-  to {
-    transform: scaleX(1);
-  }
-}
 .lwhat {
   font-size: 13.5px;
   color: var(--body);

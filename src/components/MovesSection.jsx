@@ -76,7 +76,7 @@ export function MovesSection({ register }) {
   );
 }
 
-/** One change, with its replay animation (strike-through, arrow hop, typed correction or slide-in). */
+/** One change, with its replay animation (arrow hop, typed correction or slide-in). */
 function LedgerRow({ event, autoplayDelay }) {
   const { openDecision } = useDialogs();
   const rowRef = useRef(null);
@@ -89,13 +89,6 @@ function LedgerRow({ event, autoplayDelay }) {
     row.classList.remove('play');
     void row.offsetWidth;
     row.classList.add('play');
-
-    if (event.kind === 'شطب') {
-      const name = row.querySelector('.lname');
-      name.classList.remove('strike');
-      void name.offsetWidth;
-      name.classList.add('strike');
-    }
   }
 
   useEffect(() => {
