@@ -218,6 +218,66 @@ button {
   height: 28px;
   background: var(--navy);
 }
+/* Sub-page top bar: a "Back" button, then the breadcrumb trail (Home › current page). */
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding-top: 20px;
+}
+.crumbs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--glow);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.crumbs-back:hover,
+.crumbs-back:focus-visible {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+.crumbs li + li::before {
+  content: '›';
+  margin: 0 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.crumbs a:not(.crumbs-back) {
+  color: var(--accent-deep);
+  text-decoration: none;
+}
+.crumbs a:not(.crumbs-back):hover {
+  text-decoration: underline;
+}
+.crumbs [aria-current='page'] {
+  color: var(--ink);
+}
+/* The section after the bar needs less space above it than one after the strip alone. */
+.crumbs + .sec {
+  padding-top: 40px;
+}
 .hero {
   background: var(--wash);
   border-bottom: 0.8px solid var(--line);

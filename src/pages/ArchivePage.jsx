@@ -5,7 +5,7 @@ import { SubpageHeader } from '../components/Header.jsx';
 export function ArchivePage({ register }) {
   return (
     <>
-      <SubpageHeader />
+      <SubpageHeader title="The archive" />
       <ArchiveSection register={register} />
     </>
   );

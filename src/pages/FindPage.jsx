@@ -8,7 +8,7 @@ import { SubpageHeader } from '../components/Header.jsx';
 export function FindPage({ register, loadState, preset }) {
   return (
     <>
-      <SubpageHeader />
+      <SubpageHeader title="Find a name" />
       <FinderSection register={register} loadState={loadState} preset={preset} />
     </>
   );

@@ -5,7 +5,7 @@ import { MovesSection } from '../components/MovesSection.jsx';
 export function AfterPrintPage({ register }) {
   return (
     <>
-      <SubpageHeader />
+      <SubpageHeader title="After print" />
       <MovesSection register={register} />
     </>
   );

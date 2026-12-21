@@ -79,7 +79,25 @@ export function ChartLinks() {
   );
 }
 
-/** The top of a sub-page: just the navy strip, as at the top of the main page. */
-export function SubpageHeader() {
-  return <div className="strip" />;
+/**
+ * The top of a sub-page: the navy strip, then a "Back" button and a breadcrumb trail
+ * that starts at the main page. `title` is the current page's name, as in PAGE_LINKS.
+ */
+export function SubpageHeader({ title }) {
+  return (
+    <>
+      <div className="strip" />
+      <nav className="wrap crumbs" aria-label="Breadcrumb">
+        <Link className="crumbs-back" to="/">
+          <span aria-hidden="true">←</span> Back
+        </Link>
+        <ol>
+          <li>
+            <Link to="/">Home</Link>
+          </li>
+          <li aria-current="page">{title}</li>
+        </ol>
+      </nav>
+    </>
+  );
 }
