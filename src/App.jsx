@@ -8,7 +8,7 @@ import { HomePage } from './pages/HomePage.jsx';
 
 /**
  * The site's pages:
- *   /              HomePage        hero, key figures, crowd, years, branches
+ *   /              HomePage        hero, crowd, years, branches
  *   /after-print   AfterPrintPage  every change made to the register after it was printed
  *   /find          FindPage        search across every name
  *   /archive       ArchivePage     every decision, with its scanned pages

@@ -1,6 +1,6 @@
-# The register of court experts, retold
+# The register of court experts, bankruptcy trustees and settlement supervisors
 
-An interactive page about Lebanon's register of court experts, bankruptcy trustees and
+A website about Lebanon's register of court experts, bankruptcy trustees and
 preventive-settlement supervisors, built from the Gherbal Initiative's open-data dashboard
 (https://elgherbal.org/en/dashboards/experts) and the Official Gazette pages it is read from.
 
@@ -57,7 +57,7 @@ src/
   App.jsx                The routes (/, /after-print, /find, /archive), and the dot-field filter handed to /find
   PageShell.jsx          What every page shares: loads data.json once, click ripple, the two dialogs
   pages/
-    HomePage.jsx         /: hero, key figures, crowd, years, branches
+    HomePage.jsx         /: hero, crowd, years, branches
     AfterPrintPage.jsx   /after-print: back link, then the changes section
     FindPage.jsx         /find: back link, then the name search
     ArchivePage.jsx      /archive: back link, then the table of all decisions
@@ -69,7 +69,7 @@ src/
   hooks/usePageEffects.js    Click ripple, scroll-in reveal, first-visible trigger
   context/DialogContext.jsx  openDecision() / openPerson() available to every component
   components/
-    Header.jsx           Hero with the sub-page cards, key figures, and the sub-page header (back link)
+    Header.jsx           Hero with the sub-page cards, and the sub-page header (back link)
     crowd/               "Every dot is a name": section, canvas engine, the five groupings
     YearsSection.jsx     Year-by-year timeline and the dealt-out decision cards
     BranchesSection.jsx  Branch mosaic with expanding tiles

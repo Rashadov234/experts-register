@@ -251,21 +251,13 @@ button {
   margin-bottom: 10px;
 }
 .hero h1 {
-  font-size: clamp(32px, 4.6vw, 50px);
-  line-height: 1.08;
+  font-size: clamp(30px, 4.2vw, 46px);
+  line-height: 1.12;
   color: var(--ink);
-  max-width: 22ch;
+  max-width: 26ch;
   margin-inline: auto;
 }
-.hero h1 b {
-  color: var(--accent);
-}
-.hero p.lede {
-  margin: 16px auto 0;
-  font-size: 17px;
-  max-width: 60ch;
-}
-/* Links to the sub-pages: cards in the style of the key figures (.fig) below them. */
+/* Links to the sub-pages: white cards with a coloured top edge (--s). */
 .pagelinks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -330,53 +322,6 @@ button {
 @media (max-width: 640px) {
   .pagelinks {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-.figs {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: -22px;
-  position: relative;
-}
-.fig {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface);
-  border: 0.8px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  padding: 14px 16px 12px;
-}
-.fig::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--s, #0c9fc1), transparent);
-}
-.fig b {
-  display: block;
-  font-size: clamp(22px, 2.4vw, 28px);
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.1;
-}
-.fig span {
-  font-size: 12.5px;
-  color: var(--muted);
-  display: block;
-  margin-top: 4px;
-  line-height: 1.35;
-}
-@media (max-width: 980px) {
-  .figs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 520px) {
-  .figs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .stage {
