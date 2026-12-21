@@ -58,11 +58,18 @@ function AppRoutes({ register, loadState }) {
   );
 }
 
-/** Opens each page at its top, as a normal link would (jumps to a #section are left alone). */
+/**
+ * Opens each page at its top, as a normal link would, or at the #section named in the address
+ * (for example /#years, the timeline). Jumps between sections of the same page are left to the browser.
+ */
 function ScrollToTopOnPageChange() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const section = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
+    // Only on a page change: a new #hash on the same page is scrolled to by the browser itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return null;
 }

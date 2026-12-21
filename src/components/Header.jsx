@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
+import { CHART_ICONS } from './icons.jsx';
 
 /** Shown at the top of every page. */
 const CREDIT = 'Gherbal Initiative · Open data';
@@ -54,6 +55,31 @@ export function Hero({ register }) {
         </nav>
       </div>
     </header>
+  );
+}
+
+/**
+ * Shortcuts to the three charts on the main page, shown under the hero.
+ * `href` is the chart section's id; clicking scrolls down to it.
+ */
+const CHART_LINKS = [
+  { href: '#crowd', title: 'Names', icon: CHART_ICONS.names },
+  { href: '#years', title: 'Timeline', icon: CHART_ICONS.timeline },
+  { href: '#branches', title: 'Branches', icon: CHART_ICONS.branches },
+];
+
+export function ChartLinks() {
+  return (
+    <nav className="wrap chartlinks" aria-label="Charts on this page">
+      {CHART_LINKS.map((link) => (
+        <a key={link.href} className="chartlink" href={link.href}>
+          <span className="chartlink-title">{link.title}</span>
+          <span className="chartlink-icon" aria-hidden="true">
+            {link.icon}
+          </span>
+        </a>
+      ))}
+    </nav>
   );
 }
 

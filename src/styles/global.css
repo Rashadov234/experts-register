@@ -194,6 +194,11 @@ button {
   opacity: 1;
   transform: none;
 }
+/* A jump to a section that hasn't faded in yet lands 18px lower, so it ends up in the right place
+   after sliding up (otherwise the chart shortcuts and /#section links stop just past the heading). */
+.reveal:not(.in) {
+  scroll-margin-top: 18px;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -348,6 +353,66 @@ button {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 40px;
   }
+}
+/* Shortcuts under the hero: a title (styled like the section headings) and a round icon button, per chart. */
+.chartlinks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 28px 0;
+}
+.chartlink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.chartlink:hover,
+.chartlink:focus-visible {
+  background: var(--tint);
+}
+.chartlink-title {
+  position: relative;
+  padding-inline-start: 12px;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.chartlink-title::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.12em;
+  bottom: 0.12em;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent-grad);
+}
+.chartlink-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.chartlink:hover .chartlink-icon,
+.chartlink:focus-visible .chartlink-icon {
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: var(--glow);
+  transform: translateY(2px);
 }
 .stage {
   position: relative;
