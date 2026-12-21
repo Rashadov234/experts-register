@@ -49,13 +49,9 @@ export function Hero({ register }) {
           <nav className="pagelinks" aria-label="Pages">
             {PAGE_LINKS.map((link) => (
               <Link key={link.to} className="pagelink" to={link.to} style={{ '--s': link.strip }}>
-                <b>
-                  {link.title}
-                  <span className="arrow" aria-hidden="true">
-                    →
-                  </span>
-                </b>
+                <b>{link.title}</b>
                 <span>{link.description(totals)}</span>
+                <span className="open">Open page</span>
               </Link>
             ))}
           </nav>

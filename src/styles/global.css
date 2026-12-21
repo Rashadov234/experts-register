@@ -277,7 +277,8 @@ button {
 .pagelink {
   position: relative;
   overflow: hidden;
-  display: block;
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 0.8px solid var(--line);
   border-radius: 16px;
@@ -303,28 +304,28 @@ button {
   transform: translateY(-2px);
 }
 .pagelink b {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   font-size: 18px;
   font-weight: 800;
   color: var(--ink);
   line-height: 1.2;
 }
-.pagelink .arrow {
-  color: var(--s);
-  transition: transform 0.2s;
-}
-.pagelink:hover .arrow {
-  transform: translateX(3px);
-}
 .pagelink > span {
-  display: block;
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.35;
+}
+/* "Open page", pinned to the bottom so it lines up across the cards. */
+.pagelink > .open {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+.pagelink:hover > .open,
+.pagelink:focus-visible > .open {
+  text-decoration: underline;
 }
 @media (max-width: 640px) {
   .pagelinks {
