@@ -17,7 +17,7 @@ npm run dev
 
 Then open the address Vite prints (usually http://localhost:5173).
 The "After print", "Find a name" and archive pages are at `/after-print`, `/find` and `/archive`
-(the hero buttons link to them).
+(the cards in the hero link to them).
 
 Other commands:
 
@@ -69,7 +69,7 @@ src/
   hooks/usePageEffects.js    Click ripple, scroll-in reveal, first-visible trigger
   context/DialogContext.jsx  openDecision() / openPerson() available to every component
   components/
-    Header.jsx           Hero with section links, key figures, and the sub-page header (back link)
+    Header.jsx           Hero with the sub-page cards, key figures, and the sub-page header (back link)
     crowd/               "Every dot is a name": section, canvas engine, the five groupings
     YearsSection.jsx     Year-by-year timeline and the dealt-out decision cards
     BranchesSection.jsx  Branch mosaic with expanding tiles
@@ -88,9 +88,10 @@ Pages are React components in `src/pages/`, and React Router picks one by the ad
 1. Create `src/pages/NewPage.jsx`, like `AfterPrintPage.jsx`: `<SubpageHeader />`, then its sections.
    Pages receive `register` (and `loadState`) as props, and can open the dialogs with `useDialogs()`.
 2. Add a route in `src/App.jsx`: `<Route path="/new-page" element={<NewPage register={register} />} />`.
-3. Link to it with `<Link to="/new-page">` from `react-router-dom`, for example by adding
-   `{ to: '/new-page', label: '…' }` to `HERO_LINKS` in `Header.jsx`. Use `<Link>`, not `<a href>`,
+3. Add it to `PAGE_LINKS` in `Header.jsx` to give it a card in the hero (`to`, `title`, `strip` colour,
+   `description`). Elsewhere, link to it with `<Link to="/new-page">` from `react-router-dom`, not `<a href>`,
    so the page changes without reloading the site and the data.
+   With four cards, set the hero's grid to four columns: `.pagelinks` in `global.css`.
 
 ## Updating the data
 

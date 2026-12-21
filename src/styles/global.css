@@ -265,17 +265,71 @@ button {
   font-size: 17px;
   max-width: 60ch;
 }
-.hero .cta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
+/* Links to the sub-pages: cards in the style of the key figures (.fig) below them. */
+.pagelinks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(820px, 100%);
+  margin: 28px auto 0;
+  text-align: start;
 }
-.hero .cta a {
+.pagelink {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  background: var(--surface);
+  border: 0.8px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 16px 16px 14px;
   text-decoration: none;
-  display: inline-flex;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.pagelink::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--s, #0c9fc1), transparent);
+}
+.pagelink:hover,
+.pagelink:focus-visible {
+  border-color: var(--s);
+  box-shadow: var(--glow);
+  transform: translateY(-2px);
+}
+.pagelink b {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.pagelink .arrow {
+  color: var(--s);
+  transition: transform 0.2s;
+}
+.pagelink:hover .arrow {
+  transform: translateX(3px);
+}
+.pagelink > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  .pagelinks {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .figs {
   display: grid;

@@ -3,16 +3,29 @@ import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
 
 /**
- * Links shown as buttons in the hero; the first is highlighted.
- * `href` jumps to a section of this page; `to` opens another page of the site (a route in App.jsx).
+ * The sub-pages, shown as cards in the hero (styled like the key figures below them).
+ * `to` is a route in App.jsx; `strip` is the colour of the card's top edge;
+ * `description` gets the register's totals, so its numbers stay current.
  */
-const HERO_LINKS = [
-  { href: '#crowd', label: 'The crowd' },
-  { href: '#years', label: 'The years' },
-  { href: '#branches', label: 'Branches' },
-  { to: '/after-print', label: 'After print' },
-  { to: '/find', label: 'Find a name' },
-  { to: '/archive', label: 'The archive' },
+const PAGE_LINKS = [
+  {
+    to: '/find',
+    title: 'Find a name',
+    strip: '#0c9fc1',
+    description: (totals) => `Search all ${formatNumber(totals.names)} names, with every page they were printed on`,
+  },
+  {
+    to: '/after-print',
+    title: 'After print',
+    strip: '#df8080',
+    description: (totals) => `${formatNumber(totals.events)} strike-offs, transfers, corrections and additions`,
+  },
+  {
+    to: '/archive',
+    title: 'The archive',
+    strip: '#9a89cf',
+    description: (totals) => `All ${formatNumber(totals.decisions)} decisions, with their scanned pages`,
+  },
 ];
 
 export function Hero({ register }) {
@@ -33,19 +46,18 @@ export function Hero({ register }) {
             {formatNumber(totals.decisions)} decisions between {totals.firstYear} and {totals.lastYear}, with the
             scanned page it was printed on.
           </p>
-          <nav className="cta" aria-label="Sections">
-            {HERO_LINKS.map((link, index) => {
-              const className = index === 0 ? 'pill on press' : 'pill press';
-              return link.to ? (
-                <Link key={link.to} className={className} to={link.to}>
-                  {link.label}
-                </Link>
-              ) : (
-                <a key={link.href} className={className} href={link.href}>
-                  {link.label}
-                </a>
-              );
-            })}
+          <nav className="pagelinks" aria-label="Pages">
+            {PAGE_LINKS.map((link) => (
+              <Link key={link.to} className="pagelink" to={link.to} style={{ '--s': link.strip }}>
+                <b>
+                  {link.title}
+                  <span className="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </b>
+                <span>{link.description(totals)}</span>
+              </Link>
+            ))}
           </nav>
         </div>
       </div>

@@ -10,7 +10,7 @@ const DATA_URL = `${import.meta.env.BASE_URL}data.json`;
  */
 export const PLACEHOLDER_TOTALS = {
   names: 15738,
-  rows: 26541,
+  rows: 26542,
   decisions: 372,
   events: 266,
   scans: 881,
