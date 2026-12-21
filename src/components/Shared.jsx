@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gazettePageUrl } from '../utils/gazette.js';
 import { useReveal } from '../hooks/usePageEffects.js';
+import { useI18n } from '../i18n/i18n.js';
 
 /**
  * One scanned Gazette page of `decision`, or an empty placeholder if we hold no scan of it.
@@ -8,12 +9,13 @@ import { useReveal } from '../hooks/usePageEffects.js';
  * the two small sizes load the page's thumbnail.
  */
 export function GazettePage({ decision, page, className = 'pgv' }) {
+  const { t } = useI18n();
   if (!decision?.scannedPages.includes(page)) return <span className={`${className} none`} />;
   return (
     <img
       className={className}
       src={gazettePageUrl(decision.id, page, { thumbnail: className !== 'pgv' })}
-      alt={`Gazette page ${page}`}
+      alt={t('common.gazettePage', { page })}
       loading="lazy"
       decoding="async"
     />
@@ -36,17 +38,16 @@ export function Section({ id, title, lede, children }) {
 
 /** "‹  page 2 of 9  ›" */
 export function Pager({ page, pageCount, onChange, children }) {
+  const { t, arrows } = useI18n();
   if (pageCount <= 1) return null;
   return (
     <div className="pager">
-      <button disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        ‹
+      <button disabled={page <= 1} aria-label={t('common.previousPage')} onClick={() => onChange(page - 1)}>
+        {arrows.previous}
       </button>
-      <span className="note">
-        page {page} of {pageCount}
-      </span>
-      <button disabled={page >= pageCount} onClick={() => onChange(page + 1)}>
-        ›
+      <span className="note">{t('common.pageOf', { page, pageCount })}</span>
+      <button disabled={page >= pageCount} aria-label={t('common.nextPage')} onClick={() => onChange(page + 1)}>
+        {arrows.next}
       </button>
       {children}
     </div>

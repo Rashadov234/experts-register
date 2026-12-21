@@ -1,51 +1,62 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { totalsOf } from '../hooks/useRegisterData.js';
-import { formatNumber } from '../utils/format.js';
+import { LANGUAGES, pathWithoutLanguage, useI18n } from '../i18n/i18n.js';
 import { CHART_ICONS } from './icons.jsx';
 
 /**
  * The sub-pages, shown as cards in the hero.
- * `to` is a route in App.jsx; `strip` is the colour of the card's top edge (a theme colour from global.css);
- * `description` gets the register's totals, so its numbers stay current.
+ * `to` is a route in App.jsx (without the language); `key` names its texts in src/i18n/*.json
+ * (header.pages.<key>.title and .description); `strip` is the colour of the card's top edge;
+ * `count` picks the register total shown in the description.
  */
 const PAGE_LINKS = [
-  {
-    to: '/find',
-    title: 'Find a name',
-    strip: 'var(--accent)',
-    description: (totals) => `Search all ${formatNumber(totals.names)} names, with every page they were printed on`,
-  },
-  {
-    to: '/after-print',
-    title: 'After print',
-    strip: 'var(--red)',
-    description: (totals) => `${formatNumber(totals.events)} strike-offs, transfers, corrections and additions`,
-  },
-  {
-    to: '/archive',
-    title: 'The archive',
-    strip: 'var(--purple)',
-    description: (totals) => `All ${formatNumber(totals.decisions)} decisions, with their scanned pages`,
-  },
+  { to: '/find', key: 'find', strip: 'var(--accent)', count: (totals) => totals.names },
+  { to: '/after-print', key: 'afterPrint', strip: 'var(--red)', count: (totals) => totals.events },
+  { to: '/archive', key: 'archive', strip: 'var(--purple)', count: (totals) => totals.decisions },
 ];
 
+/** The navy strip at the top of every page, with the link to the same page in the other language. */
+function TopStrip() {
+  const { lang, t } = useI18n();
+  const { pathname, search, hash } = useLocation();
+  const other = lang === 'en' ? 'ar' : 'en';
+  const page = pathWithoutLanguage(pathname);
+
+  return (
+    <div className="strip">
+      <div className="wrap strip-inner">
+        <Link
+          className="langswitch"
+          to={`/${other}${page}${search}${hash}`}
+          lang={other}
+          hrefLang={other}
+          title={t('language.switchLabel')}
+        >
+          {LANGUAGES[other].name}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function Hero({ register }) {
+  const { t, path } = useI18n();
   const totals = totalsOf(register);
 
   return (
     <header className="hero">
-      <div className="strip" />
+      <TopStrip />
       {/* Two columns: the title on the left, the page cards stacked on the right (one column on phones). */}
       <div className="wrap">
         <div className="hero-text">
-          <h1>The register of court experts, bankruptcy trustees and settlement supervisors</h1>
+          <h1>{t('meta.title')}</h1>
         </div>
-        <nav className="pagelinks" aria-label="Pages">
+        <nav className="pagelinks" aria-label={t('header.pagesLabel')}>
           {PAGE_LINKS.map((link) => (
-            <Link key={link.to} className="pagelink" to={link.to} style={{ '--s': link.strip }}>
-              <b>{link.title}</b>
-              <span>{link.description(totals)}</span>
-              <span className="open">Open page</span>
+            <Link key={link.to} className="pagelink" to={path(link.to)} style={{ '--s': link.strip }}>
+              <b>{t(`header.pages.${link.key}.title`)}</b>
+              <span>{t(`header.pages.${link.key}.description`, { count: link.count(totals) })}</span>
+              <span className="open">{t('header.openPage')}</span>
             </Link>
           ))}
         </nav>
@@ -59,17 +70,18 @@ export function Hero({ register }) {
  * `href` is the chart section's id; clicking scrolls down to it.
  */
 const CHART_LINKS = [
-  { href: '#crowd', title: 'Names', icon: CHART_ICONS.names },
-  { href: '#years', title: 'Timeline', icon: CHART_ICONS.timeline },
-  { href: '#branches', title: 'Branches', icon: CHART_ICONS.branches },
+  { href: '#crowd', key: 'names', icon: CHART_ICONS.names },
+  { href: '#years', key: 'timeline', icon: CHART_ICONS.timeline },
+  { href: '#branches', key: 'branches', icon: CHART_ICONS.branches },
 ];
 
 export function ChartLinks() {
+  const { t } = useI18n();
   return (
-    <nav className="wrap chartlinks" aria-label="Charts on this page">
+    <nav className="wrap chartlinks" aria-label={t('header.chartsLabel')}>
       {CHART_LINKS.map((link) => (
         <a key={link.href} className="chartlink" href={link.href}>
-          <span className="chartlink-title">{link.title}</span>
+          <span className="chartlink-title">{t(`header.charts.${link.key}`)}</span>
           <span className="chartlink-icon" aria-hidden="true">
             {link.icon}
           </span>
@@ -81,19 +93,20 @@ export function ChartLinks() {
 
 /**
  * The top of a sub-page: the navy strip, then a "Back" button and a breadcrumb trail
- * that starts at the main page. `title` is the current page's name, as in PAGE_LINKS.
+ * that starts at the main page. `title` is the current page's name.
  */
 export function SubpageHeader({ title }) {
+  const { t, path, arrows } = useI18n();
   return (
     <>
-      <div className="strip" />
-      <nav className="wrap crumbs" aria-label="Breadcrumb">
-        <Link className="crumbs-back" to="/">
-          <span aria-hidden="true">←</span> Back
+      <TopStrip />
+      <nav className="wrap crumbs" aria-label={t('header.breadcrumb')}>
+        <Link className="crumbs-back" to={path('/')}>
+          <span aria-hidden="true">{arrows.back}</span> {t('header.back')}
         </Link>
         <ol>
           <li>
-            <Link to="/">The register of court experts, bankruptcy trustees and settlement supervisors</Link>
+            <Link to={path('/')}>{t('meta.title')}</Link>
           </li>
           <li aria-current="page">{title}</li>
         </ol>

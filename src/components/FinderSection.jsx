@@ -2,14 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { GOVERNORATE_ORDER, STATUS_STRUCK_OFF, STATUS_TRANSFERRED } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { totalsOf } from '../hooks/useRegisterData.js';
-import {
-  branchEnglishName,
-  branchLabel,
-  formatNumber,
-  governorateColor,
-  governorateName,
-  normalizeArabic,
-} from '../utils/format.js';
+import { useI18n } from '../i18n/i18n.js';
+import { governorateColor, normalizeArabic } from '../utils/format.js';
 import { Pager, Section } from './Shared.jsx';
 
 const RESULTS_PER_PAGE = 24;
@@ -17,11 +11,8 @@ const SEARCH_DEBOUNCE_MS = 140;
 
 const EMPTY_FILTERS = { query: '', governorate: '', branch: '', custom: null };
 
-/** How the results are shown: as cards or as a table. The choice is remembered in the browser. */
-const VIEWS = [
-  { value: 'cards', label: 'Cards' },
-  { value: 'table', label: 'Table' },
-];
+/** How the results are shown: as cards or as a table (texts: finder.views.*). The choice is remembered in the browser. */
+const VIEWS = ['cards', 'table'];
 const VIEW_STORAGE_KEY = 'finder-view';
 
 function useResultsView() {
@@ -49,6 +40,8 @@ function useResultsView() {
  */
 export function FinderSection({ register, loadState, preset }) {
   const { openPerson } = useDialogs();
+  const i18n = useI18n();
+  const { t, governorateName, branchName, isBranchTranslated } = i18n;
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [typedQuery, setTypedQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -84,10 +77,10 @@ export function FinderSection({ register, loadState, preset }) {
       .sort((a, b) => b[1] - a[1])
       .map(([branchIndex, count]) => {
         const arabic = register.branches[branchIndex];
-        const english = branchEnglishName(arabic);
-        return { value: branchIndex, label: `${english ? `${english} · ${arabic}` : arabic} (${count})` };
+        const name = isBranchTranslated(arabic) ? `${branchName(arabic)} · ${arabic}` : branchName(arabic);
+        return { value: branchIndex, label: `${name} (${count})` };
       });
-  }, [register]);
+  }, [register, branchName, isBranchTranslated]);
 
   const matches = useMemo(() => {
     if (!register) return [];
@@ -128,31 +121,31 @@ export function FinderSection({ register, loadState, preset }) {
   }
 
   let countText;
-  if (loadState.status === 'error') countText = 'Could not load the register data. Reload the page to try again.';
-  else if (!register) countText = `Loading the register… ${loadState.loadedMegabytes.toFixed(1)} MB`;
+  if (loadState.status === 'error') countText = t('finder.loadError');
+  else if (!register) countText = t('finder.loading', { megabytes: loadState.loadedMegabytes.toFixed(1) });
   else
-    countText = `${formatNumber(matches.length)} of ${formatNumber(register.people.length)} names${
-      filters.custom ? ` · ${filters.custom.label} (from the dot field)` : ''
-    }`;
+    countText =
+      t('finder.count', { count: matches.length, total: register.people.length }) +
+      (filters.custom ? t('finder.fromDotField', { label: filters.custom.label(i18n) }) : '');
 
   return (
     <Section
       id="find"
-      title="Find a name"
-      lede={`Search all ${formatNumber(totalsOf(register).names)} names as the Gazette printed them, in Arabic. Spelling variants of alef, hamza, taa marbuta and yaa are matched, as on Gherbal. Open a name to see every time it was printed and every change made to it, with the pages.`}
+      title={t('finder.title')}
+      lede={t('finder.lede', { count: totalsOf(register).names })}
     >
       <div className="card finder">
         <div className="fview">
-          <span className="fview-label">Show as</span>
-          <div className="viewswitch" role="group" aria-label="Show results as">
+          <span className="fview-label">{t('finder.showAs')}</span>
+          <div className="viewswitch" role="group" aria-label={t('finder.showAsLabel')}>
             {VIEWS.map((option) => (
               <button
-                key={option.value}
-                className={option.value === view ? 'on' : ''}
-                aria-pressed={option.value === view}
-                onClick={() => setView(option.value)}
+                key={option}
+                className={option === view ? 'on' : ''}
+                aria-pressed={option === view}
+                onClick={() => setView(option)}
               >
-                {option.label}
+                {t(`finder.views.${option}`)}
               </button>
             ))}
           </div>
@@ -162,17 +155,17 @@ export function FinderSection({ register, loadState, preset }) {
           <input
             type="search"
             dir="auto"
-            placeholder="Type part of a name, e.g. حداد"
-            aria-label="Search names"
+            placeholder={t('finder.searchPlaceholder')}
+            aria-label={t('finder.searchLabel')}
             value={typedQuery}
             onChange={(e) => handleQueryChange(e.target.value)}
           />
           <select
-            aria-label="Governorate"
+            aria-label={t('finder.governorate')}
             value={filters.governorate}
             onChange={(e) => updateFilter('governorate', e.target.value)}
           >
-            <option value="">All governorates</option>
+            <option value="">{t('finder.allGovernorates')}</option>
             {register &&
               GOVERNORATE_ORDER.map((name) => (
                 <option key={name} value={register.governorates.indexOf(name)}>
@@ -181,11 +174,11 @@ export function FinderSection({ register, loadState, preset }) {
               ))}
           </select>
           <select
-            aria-label="Branch"
+            aria-label={t('finder.branch')}
             value={filters.branch}
             onChange={(e) => updateFilter('branch', e.target.value)}
           >
-            <option value="">All branches</option>
+            <option value="">{t('finder.allBranches')}</option>
             {branchOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -193,13 +186,13 @@ export function FinderSection({ register, loadState, preset }) {
             ))}
           </select>
           <button className="pill press" onClick={clearAll}>
-            Clear
+            {t('finder.clear')}
           </button>
         </div>
 
         <div className="fcount">{countText}</div>
 
-        {register && visible.length === 0 && <p className="note">No name matches. Try fewer letters.</p>}
+        {register && visible.length === 0 && <p className="note">{t('finder.noMatch')}</p>}
         {visible.length > 0 &&
           (view === 'table' ? (
             <PeopleTable people={visible} onOpen={openPerson} />
@@ -218,16 +211,18 @@ export function FinderSection({ register, loadState, preset }) {
 }
 
 function PersonCard({ person, order, onOpen }) {
+  const i18n = useI18n();
+  const { governorateName, branchName } = i18n;
   return (
     <button className="person" style={{ '--i': order }} onClick={onOpen}>
       <span className="pn ar">{person.name}</span>
       <span className="pm">
         <i className="dot" style={{ background: governorateColor(person.governorateSlot) }} />
-        {governorateName(person.governorate)} · {branchLabel(person.branch)}
+        {governorateName(person.governorate)} · {branchName(person.branch)}
       </span>
       <span className="pm">
-        {printedText(person)}
-        {statusBadges(person).map((badge) => (
+        {printedText(person, i18n)}
+        {statusBadges(person, i18n).map((badge) => (
           <span key={badge.label}>
             {' · '}
             <span className={`badge ${badge.className}`}>{badge.label}</span>
@@ -240,16 +235,18 @@ function PersonCard({ person, order, onOpen }) {
 
 /** The same names as a table: one row each, clicking a row (or its name) opens the person. */
 function PeopleTable({ people, onOpen }) {
+  const i18n = useI18n();
+  const { t, governorateName, branchName } = i18n;
   return (
     <div className="ptable-wrap">
       <table className="ptable">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Governorate</th>
-            <th>Branch</th>
-            <th>Printed</th>
-            <th>Status</th>
+            <th>{t('finder.columns.name')}</th>
+            <th>{t('finder.columns.governorate')}</th>
+            <th>{t('finder.columns.branch')}</th>
+            <th>{t('finder.columns.printed')}</th>
+            <th>{t('finder.columns.status')}</th>
           </tr>
         </thead>
         <tbody>
@@ -265,10 +262,14 @@ function PeopleTable({ people, onOpen }) {
                 <i className="dot" style={{ background: governorateColor(person.governorateSlot) }} />{' '}
                 {governorateName(person.governorate)}
               </td>
-              <td>{branchLabel(person.branch)}</td>
-              <td>{person.printedYears.length ? person.printedYears.join(', ') : 'Only in an amending decision'}</td>
+              <td>{branchName(person.branch)}</td>
+              <td>
+                {person.printedYears.length
+                  ? person.printedYears.join(t('common.listSeparator'))
+                  : t('finder.onlyAmending')}
+              </td>
               <td className="nowrap">
-                {statusBadges(person).map((badge) => (
+                {statusBadges(person, i18n).map((badge) => (
                   <span key={badge.label} className={`badge ${badge.className}`}>
                     {badge.label}
                   </span>
@@ -282,13 +283,15 @@ function PeopleTable({ people, onOpen }) {
   );
 }
 
-function printedText(person) {
-  return person.printedYears.length ? `Printed ${person.printedYears.join(', ')}` : 'Only in an amending decision';
+function printedText(person, { t }) {
+  return person.printedYears.length
+    ? t('finder.printedIn', { years: person.printedYears.join(t('common.listSeparator')) })
+    : t('finder.onlyAmending');
 }
 
-function statusBadges(person) {
+function statusBadges(person, { t }) {
   const badges = [];
-  if (person.status & STATUS_STRUCK_OFF) badges.push({ label: 'Struck off', className: 'b-strike' });
-  if (person.status & STATUS_TRANSFERRED) badges.push({ label: 'Transferred', className: 'b-move' });
+  if (person.status & STATUS_STRUCK_OFF) badges.push({ label: t('common.struckOff'), className: 'b-strike' });
+  if (person.status & STATUS_TRANSFERRED) badges.push({ label: t('common.transferred'), className: 'b-move' });
   return badges;
 }

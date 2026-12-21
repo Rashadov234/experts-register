@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DECISION_TYPE_NAMES } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { useOnFirstVisible } from '../hooks/usePageEffects.js';
-import { formatDate, formatNumber, plural } from '../utils/format.js';
+import { useI18n } from '../i18n/i18n.js';
 import { GazettePage, Section } from './Shared.jsx';
 
 const DEFAULT_YEAR = 2010;
@@ -23,6 +22,7 @@ function groupByYear(decisions, firstYear, lastYear) {
 }
 
 export function YearsSection({ register }) {
+  const { t, formatNumber } = useI18n();
   const [selectedYear, setSelectedYear] = useState(DEFAULT_YEAR);
   const [chartVisible, setChartVisible] = useState(false);
   const [barsGrown, setBarsGrown] = useState(false);
@@ -52,8 +52,8 @@ export function YearsSection({ register }) {
   return (
     <Section
       id="years"
-      title="The register is reprinted, not updated"
-      lede="Bars show how many names were read from each year's Gazette; dots stack one per decision. Most names arrive in a few complete reprints (1991–92, 1998, 2010 and 2011), with small annexes and strike-offs in between. Click a year to deal out its decisions, then open any one to read its pages."
+      title={t('years.title')}
+      lede={t('years.lede')}
     >
       <div className="card tl">
         <div className="tl-scroll" ref={scrollRef}>
@@ -66,7 +66,7 @@ export function YearsSection({ register }) {
                   <button
                     key={year}
                     className={`yr${selectedYear === year ? ' on' : ''}`}
-                    aria-label={`${year}: ${decisions.length} decisions, ${formatNumber(namesRead)} names read`}
+                    aria-label={t('years.yearLabel', { year, decisions: decisions.length, names: formatNumber(namesRead) })}
                     disabled={!decisions.length}
                     onClick={() => setSelectedYear(year)}
                   >
@@ -104,6 +104,7 @@ export function YearsSection({ register }) {
 /** The selected year's decisions, dealt out as cards. `key` restarts the deal animation on change. */
 function YearPanel({ year, data }) {
   const { openDecision } = useDialogs();
+  const { t } = useI18n();
   const sorted = [...data.decisions].sort(
     (a, b) => b.namesRead - a.namesRead || (a.publishedOn < b.publishedOn ? -1 : 1),
   );
@@ -113,8 +114,8 @@ function YearPanel({ year, data }) {
       <div className="yp-head">
         <h3>{year}</h3>
         <span className="note">
-          {plural(data.decisions.length, 'decision')} · {formatNumber(data.namesRead)} names read
-          {data.namesRead ? '' : ' (only amendments or rules this year)'}
+          {t('years.decisions', { count: data.decisions.length })} · {t('years.namesRead', { count: data.namesRead })}
+          {data.namesRead ? '' : t('years.onlyAmendments')}
         </span>
       </div>
       <div className="fan" key={year}>
@@ -132,6 +133,7 @@ function YearPanel({ year, data }) {
 }
 
 function DecisionCard({ decision, order, onOpen }) {
+  const { t, formatDate, decisionTypeName } = useI18n();
   const pages = decision.scannedPages;
   return (
     <button
@@ -142,21 +144,21 @@ function DecisionCard({ decision, order, onOpen }) {
     >
       <span className="meta">
         <span>
-          {DECISION_TYPE_NAMES[decision.type] || decision.type}
+          {decisionTypeName(decision.type)}
           {decision.number ? ` ${decision.number}` : ''}
         </span>
         <span>{formatDate(decision.publishedOn)}</span>
       </span>
       <span className="t ar">{decision.title}</span>
-      {decision.namesRead > 0 && <span className="n">{formatNumber(decision.namesRead)} names read</span>}
+      {decision.namesRead > 0 && <span className="n">{t('years.namesRead', { count: decision.namesRead })}</span>}
       <span className="thumbs">
         {pages.slice(0, THUMBNAILS_PER_CARD).map((page) => (
           <GazettePage key={page} decision={decision} page={page} className="pgc" />
         ))}
         {pages.length > THUMBNAILS_PER_CARD && (
-          <span className="more">+{pages.length - THUMBNAILS_PER_CARD} pages</span>
+          <span className="more">{t('years.morePages', { count: pages.length - THUMBNAILS_PER_CARD })}</span>
         )}
-        {pages.length === 0 && <span className="more">No scan held</span>}
+        {pages.length === 0 && <span className="more">{t('years.noScan')}</span>}
       </span>
     </button>
   );

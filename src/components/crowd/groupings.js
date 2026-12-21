@@ -1,39 +1,23 @@
 import { GOVERNORATE_ORDER, STATUS_STRUCK_OFF, STATUS_TRANSFERRED } from '../../constants/labels.js';
-import { branchLabel, formatNumber, governorateName } from '../../utils/format.js';
 
 /**
- * The five ways the dot field can be grouped.
+ * The five ways the dot field can be grouped. Their texts are under "crowd" in src/i18n/*.json.
  *
- * Each grouping returns:
+ * buildGrouping(mode, register, i18n) returns:
  *   groups:      [{ label, finderFilter }]  – one cluster per group
  *   groupOf(p):  index of the group a person belongs to
  *   finding(c):  the one-line takeaway, given the count per group
  *
  * finderFilter is what clicking the cluster sends to "Find a name":
- *   { governorateIndex } | { branchIndex } | { custom: { label, test(person) } }
+ *   { governorateIndex } | { branchIndex } | { custom: { label(i18n), test(person) } }
+ * A custom filter's label is a function of the language, so it follows a language switch.
  */
 
-export const GROUPING_BUTTONS = [
-  { mode: 'governorate', label: 'By governorate' },
-  { mode: 'branch', label: 'By branch' },
-  { mode: 'firstYear', label: 'By first year printed' },
-  { mode: 'timesPrinted', label: 'By times printed' },
-  { mode: 'status', label: 'By what happened' },
-];
+export const GROUPING_MODES = ['governorate', 'branch', 'firstYear', 'timesPrinted', 'status'];
 
-const FIRST_YEAR_BANDS = [
-  'Before 1990',
-  '1991–1994',
-  '1998–2003',
-  '2009–2013',
-  '2015–2019',
-  '2023–2026',
-  'Only in amendments',
-];
-const TIMES_PRINTED_BANDS = ['Printed once', 'Twice', '3 times', '4 or more'];
-const STATUS_BANDS = ['No change recorded', 'Struck off', 'Transferred'];
 const TOP_BRANCH_COUNT = 7;
 
+/** Index into crowd.firstYearBands. */
 function firstYearBand(firstYear) {
   if (firstYear == null) return 6;
   if (firstYear < 1990) return 0;
@@ -44,6 +28,7 @@ function firstYearBand(firstYear) {
   return 5;
 }
 
+/** Index into crowd.statusBands. */
 function statusBand(person) {
   if (person.status & STATUS_STRUCK_OFF) return 1;
   if (person.status & STATUS_TRANSFERRED) return 2;
@@ -52,19 +37,23 @@ function statusBand(person) {
 
 const percent = (part, total) => Math.round((part / total) * 100);
 
-/** Builds a grouping whose clusters filter the finder with a custom test. */
-function customGrouping(labels, groupOf, finding) {
+/** A grouping by bands (texts in the list `bandsKey`), whose clusters filter the finder with a custom test. */
+function bandGrouping(i18n, bandsKey, bandCount, groupOf, finding) {
   return {
-    groups: labels.map((label, i) => ({
-      label,
-      finderFilter: { custom: { label, test: (person) => groupOf(person) === i } },
-    })),
+    groups: Array.from({ length: bandCount }, (_, i) => {
+      const label = (language) => language.t(`${bandsKey}.${i}`);
+      return {
+        label: label(i18n),
+        finderFilter: { custom: { label, test: (person) => groupOf(person) === i } },
+      };
+    }),
     groupOf,
     finding,
   };
 }
 
-export function buildGrouping(mode, register) {
+export function buildGrouping(mode, register, i18n) {
+  const { t, formatNumber, governorateName, branchName } = i18n;
   const { people, governorates, branches } = register;
   const total = people.length;
 
@@ -76,7 +65,13 @@ export function buildGrouping(mode, register) {
       })),
       groupOf: (person) => person.governorateSlot,
       finding: (c) =>
-        `Mount Lebanon and Beirut hold ${percent(c[0] + c[1], total)}% of all names: ${formatNumber(c[0])} and ${formatNumber(c[1])}. Nabatieh has ${formatNumber(c[5])}. ${formatNumber(c[6])} names come only from amendments that don't state a governorate.`,
+        t('crowd.findings.governorate', {
+          percent: percent(c[0] + c[1], total),
+          mountLebanon: formatNumber(c[0]),
+          beirut: formatNumber(c[1]),
+          nabatieh: formatNumber(c[5]),
+          notStated: formatNumber(c[6]),
+        }),
     };
   }
 
@@ -89,16 +84,17 @@ export function buildGrouping(mode, register) {
       .sort((a, b) => b[1] - a[1])
       .slice(0, TOP_BRANCH_COUNT)
       .map(([branchIndex]) => Number(branchIndex));
-    const otherLabel = `${Object.keys(countByBranch).length - TOP_BRANCH_COUNT} other branches`;
+    const otherCount = Object.keys(countByBranch).length - TOP_BRANCH_COUNT;
+    const otherLabel = (language) => language.t('crowd.otherBranches', { count: otherCount });
 
     return {
       groups: [
         ...topBranches.map((branchIndex) => ({
-          label: branchLabel(branches[branchIndex]),
+          label: branchName(branches[branchIndex]),
           finderFilter: { branchIndex },
         })),
         {
-          label: otherLabel,
+          label: otherLabel(i18n),
           finderFilter: { custom: { label: otherLabel, test: (p) => !topBranches.includes(p.branchIndex) } },
         },
       ],
@@ -107,32 +103,40 @@ export function buildGrouping(mode, register) {
         return i < 0 ? TOP_BRANCH_COUNT : i;
       },
       finding: (c) =>
-        `Accounting alone holds ${formatNumber(c[0])} names, ${percent(c[0], total)}%. The four largest branches together hold ${percent(c[0] + c[1] + c[2] + c[3], total)}%.`,
+        t('crowd.findings.branch', {
+          accounting: formatNumber(c[0]),
+          percent: percent(c[0], total),
+          topFourPercent: percent(c[0] + c[1] + c[2] + c[3], total),
+        }),
     };
   }
 
   if (mode === 'firstYear') {
-    return customGrouping(
-      FIRST_YEAR_BANDS,
+    return bandGrouping(
+      i18n,
+      'crowd.firstYearBands',
+      7,
       (person) => firstYearBand(person.firstYear),
-      (c) =>
-        `${formatNumber(c[3])} names were first printed in 2009–2013, mostly in the complete reprints of 2010 and 2011. Only ${formatNumber(c[5])} names are new since 2023.`,
+      (c) => t('crowd.findings.firstYear', { reprints: formatNumber(c[3]), recent: formatNumber(c[5]) }),
     );
   }
 
   if (mode === 'timesPrinted') {
-    return customGrouping(
-      TIMES_PRINTED_BANDS,
+    return bandGrouping(
+      i18n,
+      'crowd.timesPrintedBands',
+      4,
       (person) => Math.min(3, Math.max(0, person.timesPrinted - 1)),
       (c) =>
-        `${formatNumber(c[0])} names were printed in only one year. ${formatNumber(c[2] + c[3])} appear in three or more years' Gazettes, re-confirmed with each reprint.`,
+        t('crowd.findings.timesPrinted', { once: formatNumber(c[0]), threeOrMore: formatNumber(c[2] + c[3]) }),
     );
   }
 
-  return customGrouping(
-    STATUS_BANDS,
-    statusBand,
-    (c) =>
-      `${formatNumber(c[1])} people have a strike-off recorded and ${formatNumber(c[2])} a transfer. For ${formatNumber(c[0])} names, nothing has been published since they were printed.`,
+  return bandGrouping(i18n, 'crowd.statusBands', 3, statusBand, (c) =>
+    t('crowd.findings.status', {
+      struckOff: formatNumber(c[1]),
+      transferred: formatNumber(c[2]),
+      unchanged: formatNumber(c[0]),
+    }),
   );
 }

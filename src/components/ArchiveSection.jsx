@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DECISION_TYPE_NAMES } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { totalsOf } from '../hooks/useRegisterData.js';
-import { formatDate, formatNumber, normalizeArabic, plural } from '../utils/format.js';
+import { useI18n } from '../i18n/i18n.js';
+import { normalizeArabic } from '../utils/format.js';
 import { decisionSourceUrl } from '../utils/gazette.js';
 import { Pager, Section } from './Shared.jsx';
 
@@ -15,6 +15,7 @@ const OTHER = '*other';
 /** Every decision, newest first, with type pills, a search box and links to its scanned pages. */
 export function ArchiveSection({ register }) {
   const { openDecision } = useDialogs();
+  const { t, formatDate, formatNumber, decisionTypeName } = useI18n();
   const [typeFilter, setTypeFilter] = useState(ALL);
   const [typedQuery, setTypedQuery] = useState('');
   const [query, setQuery] = useState('');
@@ -67,26 +68,26 @@ export function ArchiveSection({ register }) {
   }
 
   const typePills = [
-    { value: ALL, label: `All ${decisions.length}` },
+    { value: ALL, label: t('archive.all', { count: decisions.length }) },
     ...typeCounts
       .slice(0, NAMED_TYPE_FILTERS)
-      .map(([type, n]) => ({ value: type, label: `${DECISION_TYPE_NAMES[type] || type} ${n}` })),
-    { value: OTHER, label: `Other ${otherCount}` },
+      .map(([type, n]) => ({ value: type, label: `${decisionTypeName(type)} ${n}` })),
+    { value: OTHER, label: t('archive.other', { count: otherCount }) },
   ];
 
   return (
     <Section
       id="archive"
-      title={`The archive: all ${formatNumber(totalsOf(register).decisions)} decisions`}
-      lede='Everything the Gazette published about the register, newest first. "Names read" counts the rows Gherbal has read from that decision; a dash means none were read from it, usually because it amends names rather than listing them. Most decisions open straight onto their scanned pages.'
+      title={t('archive.title', { count: totalsOf(register).decisions })}
+      lede={t('archive.lede')}
     >
       <div className="card archive">
         <div className="actl">
           <input
             type="search"
             dir="auto"
-            placeholder="Search titles, decision or issue number"
-            aria-label="Search decisions"
+            placeholder={t('archive.searchPlaceholder')}
+            aria-label={t('archive.searchLabel')}
             value={typedQuery}
             onChange={(e) => {
               setTypedQuery(e.target.value);
@@ -111,33 +112,33 @@ export function ArchiveSection({ register }) {
           <table className="atable stack">
             <thead>
               <tr>
-                <th>Published</th>
-                <th>Issue · page</th>
-                <th>Decision</th>
-                <th>Title, as printed</th>
-                <th>Names read</th>
-                <th>Pages</th>
+                <th>{t('archive.columns.published')}</th>
+                <th>{t('archive.columns.issuePage')}</th>
+                <th>{t('archive.columns.decision')}</th>
+                <th>{t('archive.columns.title')}</th>
+                <th>{t('archive.columns.namesRead')}</th>
+                <th>{t('archive.columns.pages')}</th>
               </tr>
             </thead>
             <tbody>
               {register && visible.length === 0 && (
                 <tr>
                   <td colSpan={6} className="note">
-                    No decision matches.
+                    {t('archive.noMatch')}
                   </td>
                 </tr>
               )}
               {visible.map((d) => (
                 <tr key={d.id}>
-                  <td className="num" data-l="Published">
+                  <td className="num" data-l={t('archive.columns.published')}>
                     {formatDate(d.publishedOn)}
                   </td>
-                  <td className="num" data-l="Issue · page">
+                  <td className="num" data-l={t('archive.columns.issuePage')}>
                     {d.issue}
                     {d.isSupplement ? '*' : ''} · {d.page ?? '—'}
                   </td>
-                  <td data-l="Decision">
-                    {DECISION_TYPE_NAMES[d.type] || d.type}
+                  <td data-l={t('archive.columns.decision')}>
+                    {decisionTypeName(d.type)}
                     {d.number && (
                       <>
                         {' '}
@@ -145,16 +146,16 @@ export function ArchiveSection({ register }) {
                       </>
                     )}
                   </td>
-                  <td className="ttl ar" data-l="Title">
+                  <td className="ttl ar" data-l={t('archive.columns.titleShort')}>
                     {d.title}
                   </td>
-                  <td className="num" data-l="Names read">
+                  <td className="num" data-l={t('archive.columns.namesRead')}>
                     {d.namesRead ? formatNumber(d.namesRead) : '—'}
                   </td>
-                  <td data-l="Pages">
+                  <td data-l={t('archive.columns.pages')}>
                     {d.scannedPages.length ? (
                       <button className="scanbtn" onClick={() => openDecision(d.id)}>
-                        {plural(d.scannedPages.length, 'page')}
+                        {t('archive.pageButton', { count: d.scannedPages.length })}
                       </button>
                     ) : (
                       <a
@@ -163,7 +164,7 @@ export function ArchiveSection({ register }) {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Issue ↗
+                        {t('common.issueLink')}
                       </a>
                     )}
                   </td>
@@ -174,7 +175,7 @@ export function ArchiveSection({ register }) {
         </div>
 
         <Pager page={currentPage} pageCount={pageCount} onChange={changePage}>
-          <span className="note">{formatNumber(matches.length)} decisions</span>
+          <span className="note">{t('archive.decisionCount', { count: matches.length })}</span>
         </Pager>
       </div>
     </Section>

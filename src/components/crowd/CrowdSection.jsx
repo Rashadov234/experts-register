@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { GOVERNORATE_ORDER } from '../../constants/labels.js';
 import { totalsOf } from '../../hooks/useRegisterData.js';
-import { formatNumber, governorateColor, governorateName } from '../../utils/format.js';
+import { useI18n } from '../../i18n/i18n.js';
+import { governorateColor } from '../../utils/format.js';
 import { Section } from '../Shared.jsx';
 import { createCrowdCanvas } from './crowdCanvas.js';
-import { buildGrouping, GROUPING_BUTTONS } from './groupings.js';
+import { buildGrouping, GROUPING_MODES } from './groupings.js';
 
 /**
  * "Every dot is a name": one dot per person, regrouped with the pill buttons.
  * Clicking a cluster sends its filter to the "Find a name" page via onSelectCluster.
  */
 export function CrowdSection({ register, onSelectCluster }) {
+  const i18n = useI18n();
+  const { t, governorateName } = i18n;
   const canvasRef = useRef(null);
   const fieldRef = useRef(null);
   const groupingRef = useRef(null);
@@ -25,14 +28,14 @@ export function CrowdSection({ register, onSelectCluster }) {
     return () => fieldRef.current.destroy();
   }, [register]);
 
-  // Regroup (and animate) whenever the mode changes.
+  // Regroup (and animate) whenever the mode or the language changes.
   useEffect(() => {
     if (!register || !fieldRef.current) return;
-    const grouping = buildGrouping(mode, register);
+    const grouping = buildGrouping(mode, register, i18n);
     groupingRef.current = grouping;
     const counts = fieldRef.current.setGrouping(grouping);
     setFinding(grouping.finding(counts));
-  }, [mode, register]);
+  }, [mode, register, i18n]);
 
   function clusterUnderPointer(event) {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -47,7 +50,7 @@ export function CrowdSection({ register, onSelectCluster }) {
     }
     const stageRect = canvasRef.current.parentElement.getBoundingClientRect();
     setTooltip({
-      text: `${cluster.label}: ${formatNumber(cluster.count)} names. Click to list them.`,
+      text: t('crowd.tooltip', { label: cluster.label, count: cluster.count }),
       left: Math.min(stageRect.width - 250, event.clientX - stageRect.left + 14),
       top: event.clientY - stageRect.top + 14,
     });
@@ -61,20 +64,20 @@ export function CrowdSection({ register, onSelectCluster }) {
   return (
     <Section
       id="crowd"
-      title="Every dot is a name"
-      lede={`One dot for each of the ${formatNumber(totalsOf(register).names)} people on the register, colored by governorate. Regroup them, then click any cluster to list its names in "Find a name".`}
+      title={t('crowd.title')}
+      lede={t('crowd.lede', { count: totalsOf(register).names })}
     >
       <div className="card stage">
-        <div className="modes" role="tablist" aria-label="Group the names by">
-          {GROUPING_BUTTONS.map((button) => (
+        <div className="modes" role="tablist" aria-label={t('crowd.groupBy')}>
+          {GROUPING_MODES.map((groupingMode) => (
             <button
-              key={button.mode}
-              className={`pill press${mode === button.mode ? ' on' : ''}`}
+              key={groupingMode}
+              className={`pill press${mode === groupingMode ? ' on' : ''}`}
               role="tab"
-              aria-selected={mode === button.mode}
-              onClick={() => setMode(button.mode)}
+              aria-selected={mode === groupingMode}
+              onClick={() => setMode(groupingMode)}
             >
-              {button.label}
+              {t(`crowd.modes.${groupingMode}`)}
             </button>
           ))}
         </div>
@@ -86,7 +89,7 @@ export function CrowdSection({ register, onSelectCluster }) {
         <canvas
           id="crowd-cv"
           ref={canvasRef}
-          aria-label="Dot field of all names on the register, grouped into labelled clusters"
+          aria-label={t('crowd.canvasLabel')}
           onPointerMove={handlePointerMove}
           onPointerLeave={() => setTooltip(null)}
           onClick={handleClick}
@@ -105,7 +108,7 @@ export function CrowdSection({ register, onSelectCluster }) {
               </span>
             ))}
           </div>
-          <span className="note">Governorate is the one the name was last printed under.</span>
+          <span className="note">{t('crowd.legendNote')}</span>
         </div>
       </div>
     </Section>

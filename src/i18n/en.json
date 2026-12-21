@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "title": "The register of court experts, bankruptcy trustees and settlement supervisors",
+    "description": "Lebanon's register of court experts, bankruptcy trustees and settlement supervisors: search every name, see every change made after printing, and open the Official Gazette pages they were published on."
+  },
+  "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "common": {
+    "listSeparator": ", ",
+    "notStated": "Not stated",
+    "branchNotStated": "Branch not stated",
+    "pageOf": "page {page} of {pageCount}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "close": "Close",
+    "gazettePage": "Gazette page {page}",
+    "openSource": "Open the source",
+    "openIssueOnEljaride": "Open the issue on eljaride.org",
+    "issueLink": "Issue ↗",
+    "openPage": "Open page",
+    "struckOff": "Struck off",
+    "transferred": "Transferred"
+  },
+  "language": {
+    "switchLabel": "Read this page in Arabic"
+  },
+  "header": {
+    "pagesLabel": "Pages",
+    "openPage": "Open page",
+    "pages": {
+      "find": {
+        "title": "Find a name",
+        "description": "Search all {count} names, with every page they were printed on"
+      },
+      "afterPrint": {
+        "title": "After print",
+        "description": "{count} strike-offs, transfers, corrections and additions"
+      },
+      "archive": {
+        "title": "The archive",
+        "description": "All {count} decisions, with their scanned pages"
+      }
+    },
+    "chartsLabel": "Charts on this page",
+    "charts": {
+      "names": "Names",
+      "timeline": "Timeline",
+      "branches": "Branches"
+    },
+    "back": "Back",
+    "breadcrumb": "Breadcrumb"
+  },
+  "viewer": {
+    "label": "Gazette page viewer",
+    "title": "Official Gazette, issue {issue} of {year}",
+    "titleDecision": " · decision {number}",
+    "counter": "p. {page} · {position}/{pageCount}",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "noScan": "We hold no scan of this decision. Use the link below to see it online.",
+    "thumbnail": "Page {page}"
+  },
+  "person": {
+    "label": "Name details",
+    "title": "Where this name was printed",
+    "issue": "Issue {issue}",
+    "issuePage": ", page {page}",
+    "decision": " · decision {number}",
+    "onPrintedTable": "On the printed table",
+    "eventDecision": "decision {number}, {date}",
+    "eventIssue": "Issue {issue}, page {page}",
+    "printedAs": " · printed as "
+  },
+  "moves": {
+    "title": "After print: {count} changes to the register",
+    "lede": "The printed tables are amended by later decisions. Strike-offs are by far the most common change, and many name a request by the expert. Pick a kind of change or search for a name, then click any line to replay it and open its page.",
+    "searchPlaceholder": "Search names, decision or issue number",
+    "searchLabel": "Search the changes",
+    "matchCount": "{count} of {total} changes match",
+    "noMatchInKind": "Nothing under \"{kind}\" matches. Try another kind above, or fewer letters.",
+    "empty": "Nothing here yet.",
+    "rowLabel": "{kind}: replay and open its page",
+    "decisionLine": "Decision {number} · {date}",
+    "issueLine": "Issue {issue}/{year} · p. {page}",
+    "printedAs": "Printed as"
+  },
+  "finder": {
+    "title": "Find a name",
+    "lede": "Search all {count} names as the Gazette printed them, in Arabic. Spelling variants of alef, hamza, taa marbuta and yaa are matched, as on Gherbal. Open a name to see every time it was printed and every change made to it, with the pages.",
+    "showAs": "Show as",
+    "showAsLabel": "Show results as",
+    "views": {
+      "cards": "Cards",
+      "table": "Table"
+    },
+    "searchPlaceholder": "Type part of a name, e.g. حداد",
+    "searchLabel": "Search names",
+    "governorate": "Governorate",
+    "allGovernorates": "All governorates",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "clear": "Clear",
+    "loadError": "Could not load the register data. Reload the page to try again.",
+    "loading": "Loading the register… {megabytes} MB",
+    "count": "{count} of {total} names",
+    "fromDotField": " · {label} (from the dot field)",
+    "noMatch": "No name matches. Try fewer letters.",
+    "printedIn": "Printed {years}",
+    "onlyAmending": "Only in an amending decision",
+    "columns": {
+      "name": "Name",
+      "governorate": "Governorate",
+      "branch": "Branch",
+      "printed": "Printed",
+      "status": "Status"
+    }
+  },
+  "archive": {
+    "title": "The archive: all {count} decisions",
+    "lede": "Everything the Gazette published about the register, newest first. \"Names read\" counts the rows Gherbal has read from that decision; a dash means none were read from it, usually because it amends names rather than listing them. Most decisions open straight onto their scanned pages.",
+    "searchPlaceholder": "Search titles, decision or issue number",
+    "searchLabel": "Search decisions",
+    "all": "All {count}",
+    "other": "Other {count}",
+    "columns": {
+      "published": "Published",
+      "issuePage": "Issue · page",
+      "decision": "Decision",
+      "title": "Title, as printed",
+      "titleShort": "Title",
+      "namesRead": "Names read",
+      "pages": "Pages"
+    },
+    "noMatch": "No decision matches.",
+    "pageButton": {
+      "one": "{count} page",
+      "other": "{count} pages"
+    },
+    "decisionCount": {
+      "one": "{count} decision",
+      "other": "{count} decisions"
+    }
+  },
+  "years": {
+    "title": "The register is reprinted, not updated",
+    "lede": "Bars show how many names were read from each year's Gazette; dots stack one per decision. Most names arrive in a few complete reprints (1991–92, 1998, 2010 and 2011), with small annexes and strike-offs in between. Click a year to deal out its decisions, then open any one to read its pages.",
+    "yearLabel": "{year}: {decisions} decisions, {names} names read",
+    "decisions": {
+      "one": "{count} decision",
+      "other": "{count} decisions"
+    },
+    "namesRead": "{count} names read",
+    "onlyAmendments": " (only amendments or rules this year)",
+    "morePages": "+{count} pages",
+    "noScan": "No scan held"
+  },
+  "branches": {
+    "title": "Four branches hold two-thirds of the register",
+    "lede": "Tiles are sized by people whose latest listing is in that branch. Accounting, traffic & vehicle mechanics, valuation and translation hold {topFour} of {total} names, {percent}%. Click a tile to open it: where its experts sit, when they were printed, and some of their names.",
+    "ledeLoading": "Tiles are sized by the number of people whose latest listing is in that branch. Click a tile to open it: where its experts sit, when they were printed, and some of their names.",
+    "otherBranches": "{count} other branches",
+    "otherSubtitle": "from medicine to gemstones",
+    "byGovernorate": "By governorate",
+    "mostPrintedIn": "Most printed in: {years}.",
+    "smallerBranches": "The smaller branches",
+    "andMore": "And {count} more. ",
+    "searchable": "Each is searchable by branch in \"Find a name\".",
+    "someNames": "Some of its names",
+    "randomDraw": "(a random draw; click one)"
+  },
+  "crowd": {
+    "title": "Every dot is a name",
+    "lede": "One dot for each of the {count} people on the register, colored by governorate. Regroup them, then click any cluster to list its names in \"Find a name\".",
+    "groupBy": "Group the names by",
+    "canvasLabel": "Dot field of all names on the register, grouped into labelled clusters",
+    "tooltip": "{label}: {count} names. Click to list them.",
+    "legendNote": "Governorate is the one the name was last printed under.",
+    "modes": {
+      "governorate": "By governorate",
+      "branch": "By branch",
+      "firstYear": "By first year printed",
+      "timesPrinted": "By times printed",
+      "status": "By what happened"
+    },
+    "firstYearBands": ["Before 1990", "1991–1994", "1998–2003", "2009–2013", "2015–2019", "2023–2026", "Only in amendments"],
+    "timesPrintedBands": ["Printed once", "Twice", "3 times", "4 or more"],
+    "statusBands": ["No change recorded", "Struck off", "Transferred"],
+    "otherBranches": "{count} other branches",
+    "findings": {
+      "governorate": "Mount Lebanon and Beirut hold {percent}% of all names: {mountLebanon} and {beirut}. Nabatieh has {nabatieh}. {notStated} names come only from amendments that don't state a governorate.",
+      "branch": "Accounting alone holds {accounting} names, {percent}%. The four largest branches together hold {topFourPercent}%.",
+      "firstYear": "{reprints} names were first printed in 2009–2013, mostly in the complete reprints of 2010 and 2011. Only {recent} names are new since 2023.",
+      "timesPrinted": "{once} names were printed in only one year. {threeOrMore} appear in three or more years' Gazettes, re-confirmed with each reprint.",
+      "status": "{struckOff} people have a strike-off recorded and {transferred} a transfer. For {unchanged} names, nothing has been published since they were printed."
+    }
+  }
+}

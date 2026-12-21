@@ -17,9 +17,9 @@ export function decisionSourceUrl(decision) {
   return decision.link || eljarideIssueUrl(decision.year, decision.issue);
 }
 
-/** Text for a link to decisionSourceUrl(). */
-export function decisionSourceLabel(decision) {
-  return decision.link ? 'Open the source' : 'Open the issue on eljaride.org';
+/** Text key (in src/i18n/*.json) for a link to decisionSourceUrl(). */
+export function decisionSourceLabelKey(decision) {
+  return decision.link ? 'common.openSource' : 'common.openIssueOnEljaride';
 }
 
 /** URL of one scanned page, or of its thumbnail, from the site's root so it works on every page address. */

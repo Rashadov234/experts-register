@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { EVENT_KINDS } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
-import { branchEnglishName, branchLabel, formatDate, governorateColor, governorateName } from '../utils/format.js';
-import { decisionSourceLabel, decisionSourceUrl } from '../utils/gazette.js';
+import { useI18n } from '../i18n/i18n.js';
+import { governorateColor } from '../utils/format.js';
+import { decisionSourceLabelKey, decisionSourceUrl } from '../utils/gazette.js';
 import { GazettePage, Overlay } from './Shared.jsx';
 
 const ZOOM_LEVELS = [0.75, 1, 1.35, 1.8, 2.4];
@@ -13,6 +13,7 @@ const DEFAULT_ZOOM = 1; // index into ZOOM_LEVELS (100%)
  * `target` is { decision, startPage } or null when closed.
  */
 export function GazetteViewer({ target, onClose }) {
+  const { t, dir, arrows } = useI18n();
   const [pageIndex, setPageIndex] = useState(0);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [direction, setDirection] = useState(1); // which way the page slides in
@@ -39,13 +40,15 @@ export function GazetteViewer({ target, onClose }) {
     setPageIndex(index);
   }
 
-  // Keyboard: Escape closes, arrows turn pages. Re-subscribes on every render so goTo sees the current page.
+  // Keyboard: Escape closes, arrows turn pages (in Arabic, the left arrow is "next").
+  // Re-subscribes on every render so goTo sees the current page.
   useEffect(() => {
     if (!target) return undefined;
+    const step = dir === 'rtl' ? -1 : 1;
     function handleKey(event) {
       if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') goTo(pageIndex + 1);
-      if (event.key === 'ArrowLeft') goTo(pageIndex - 1);
+      if (event.key === 'ArrowRight') goTo(pageIndex + step);
+      if (event.key === 'ArrowLeft') goTo(pageIndex - step);
     }
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
@@ -54,34 +57,36 @@ export function GazetteViewer({ target, onClose }) {
   const page = pages[pageIndex];
 
   return (
-    <Overlay isOpen={Boolean(target)} onClose={onClose} label="Gazette page viewer" zIndex={70}>
+    <Overlay isOpen={Boolean(target)} onClose={onClose} label={t('viewer.label')} zIndex={70}>
       {decision && (
         <>
           <div className="bar">
             <span className="tt">
-              Official Gazette, issue {decision.issue} of {decision.year}
-              {decision.number ? ` · decision ${decision.number}` : ''}
+              {t('viewer.title', { issue: decision.issue, year: decision.year })}
+              {decision.number ? t('viewer.titleDecision', { number: decision.number }) : ''}
             </span>
             <button
               className="ib"
-              aria-label="Previous page"
+              aria-label={t('common.previousPage')}
               disabled={!pages.length || pageIndex === 0}
               onClick={() => goTo(pageIndex - 1)}
             >
-              ‹
+              {arrows.previous}
             </button>
-            <span className="note">{pages.length ? `p. ${page} · ${pageIndex + 1}/${pages.length}` : ''}</span>
+            <span className="note">
+              {pages.length ? t('viewer.counter', { page, position: pageIndex + 1, pageCount: pages.length }) : ''}
+            </span>
             <button
               className="ib"
-              aria-label="Next page"
+              aria-label={t('common.nextPage')}
               disabled={!pages.length || pageIndex >= pages.length - 1}
               onClick={() => goTo(pageIndex + 1)}
             >
-              ›
+              {arrows.next}
             </button>
             <button
               className="ib"
-              aria-label="Zoom out"
+              aria-label={t('viewer.zoomOut')}
               disabled={zoom === 0}
               onClick={() => setZoom((z) => Math.max(0, z - 1))}
             >
@@ -89,13 +94,13 @@ export function GazetteViewer({ target, onClose }) {
             </button>
             <button
               className="ib"
-              aria-label="Zoom in"
+              aria-label={t('viewer.zoomIn')}
               disabled={zoom === ZOOM_LEVELS.length - 1}
               onClick={() => setZoom((z) => Math.min(ZOOM_LEVELS.length - 1, z + 1))}
             >
               +
             </button>
-            <button className="ib" aria-label="Close" data-close onClick={onClose}>
+            <button className="ib" aria-label={t('common.close')} data-close onClick={onClose}>
               ✕
             </button>
           </div>
@@ -110,9 +115,7 @@ export function GazetteViewer({ target, onClose }) {
                 <GazettePage decision={decision} page={page} className="pgv" />
               </div>
             ) : (
-              <p className="note vempty">
-                We hold no scan of this decision. Use the link below to see it online.
-              </p>
+              <p className="note vempty">{t('viewer.noScan')}</p>
             )}
           </div>
 
@@ -123,7 +126,7 @@ export function GazetteViewer({ target, onClose }) {
                   key={p}
                   ref={i === pageIndex ? activeThumbRef : undefined}
                   className={i === pageIndex ? 'on' : undefined}
-                  aria-label={`Page ${p}`}
+                  aria-label={t('viewer.thumbnail', { page: p })}
                   onClick={() => goTo(i)}
                 >
                   <GazettePage decision={decision} page={p} className="pgt" />
@@ -134,7 +137,7 @@ export function GazetteViewer({ target, onClose }) {
 
           <div className="vfoot">
             <a href={decisionSourceUrl(decision)} target="_blank" rel="noreferrer">
-              {decisionSourceLabel(decision)} ↗
+              {t(decisionSourceLabelKey(decision))} ↗
             </a>
           </div>
         </>
@@ -149,6 +152,7 @@ export function GazetteViewer({ target, onClose }) {
  * `isUnderViewer` is true while the page viewer is open on top of it; Escape then closes only the viewer.
  */
 export function PersonDialog({ person, register, isUnderViewer, onClose }) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!person || isUnderViewer) return undefined;
     function handleKey(event) {
@@ -159,10 +163,10 @@ export function PersonDialog({ person, register, isUnderViewer, onClose }) {
   }, [person, isUnderViewer, onClose]);
 
   return (
-    <Overlay isOpen={Boolean(person)} onClose={onClose} label="Name details" boxStyle={{ width: 'min(640px,100%)' }}>
+    <Overlay isOpen={Boolean(person)} onClose={onClose} label={t('person.label')} boxStyle={{ width: 'min(640px,100%)' }}>
       <div className="bar">
-        <span className="tt">Where this name was printed</span>
-        <button className="ib" aria-label="Close" data-close onClick={onClose}>
+        <span className="tt">{t('person.title')}</span>
+        <button className="ib" aria-label={t('common.close')} data-close onClick={onClose}>
           ✕
         </button>
       </div>
@@ -173,9 +177,9 @@ export function PersonDialog({ person, register, isUnderViewer, onClose }) {
 
 function PersonDetails({ person, register }) {
   const { openDecision } = useDialogs();
+  const { t, formatDate, governorateName, branchName, isBranchTranslated, eventKind } = useI18n();
   const printings = [...person.printings].sort((a, b) => a.year - b.year);
   const events = person.eventIndexes.map((i) => register.events[i]);
-  const englishBranch = branchEnglishName(person.branch);
 
   /** Opens the scan if we hold one, otherwise the decision's source online. */
   function openSource(decisionId, page) {
@@ -186,15 +190,15 @@ function PersonDetails({ person, register }) {
   }
 
   const sourceLabel = (decisionId) =>
-    register.decisionsById.get(String(decisionId))?.scannedPages.length ? 'Open page' : 'Issue ↗';
+    register.decisionsById.get(String(decisionId))?.scannedPages.length ? t('common.openPage') : t('common.issueLink');
 
   return (
     <>
       <h3 className="ar">{person.name}</h3>
       <p className="note pmeta">
         <i className="dot" style={{ background: governorateColor(person.governorateSlot) }} />{' '}
-        {governorateName(person.governorate)} · {branchLabel(person.branch)}
-        {englishBranch && person.branch && (
+        {governorateName(person.governorate)} · {branchName(person.branch)}
+        {isBranchTranslated(person.branch) && (
           <>
             {' '}
             <span className="ar">({person.branch})</span>
@@ -208,11 +212,11 @@ function PersonDetails({ person, register }) {
           <div className="pt" key={`p${i}`}>
             <span className="y">{printing.year}</span>
             <span>
-              Issue {printing.issue}
-              {printing.page ? `, page ${printing.page}` : ''}
-              {decision?.number ? ` · decision ${decision.number}` : ''}
+              {t('person.issue', { issue: printing.issue })}
+              {printing.page ? t('person.issuePage', { page: printing.page }) : ''}
+              {decision?.number ? t('person.decision', { number: decision.number }) : ''}
               <br />
-              <span className="note">On the printed table</span>
+              <span className="note">{t('person.onPrintedTable')}</span>
             </span>
             <button className="scanbtn" onClick={() => openSource(printing.decisionId, printing.page)}>
               {sourceLabel(printing.decisionId)}
@@ -225,14 +229,14 @@ function PersonDetails({ person, register }) {
         <div className="pt" key={`e${i}`}>
           <span className="y small">{event.year}</span>
           <span>
-            <span className={`badge ${EVENT_KINDS[event.kind].badgeClass}`}>{EVENT_KINDS[event.kind].label}</span>{' '}
-            decision {event.dec_no || '—'}, {formatDate(event.dec_date)}
+            <span className={`badge ${eventKind(event.kind).badgeClass}`}>{eventKind(event.kind).label}</span>{' '}
+            {t('person.eventDecision', { number: event.dec_no || '—', date: formatDate(event.dec_date) })}
             <br />
             <span className="note">
-              Issue {event.issue}, page {event.page ?? '—'}
+              {t('person.eventIssue', { issue: event.issue, page: event.page ?? '—' })}
               {event.wrong_name && (
                 <>
-                  {' · printed as '}
+                  {t('person.printedAs')}
                   <span className="ar">{event.wrong_name}</span>
                 </>
               )}

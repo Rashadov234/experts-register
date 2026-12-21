@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EVENT_KIND_ORDER, EVENT_KINDS } from '../constants/labels.js';
+import { EVENT_KIND_ORDER } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { totalsOf } from '../hooks/useRegisterData.js';
-import { branchLabel, formatDate, formatNumber, governorateName, normalizeArabic } from '../utils/format.js';
+import { useI18n } from '../i18n/i18n.js';
+import { normalizeArabic } from '../utils/format.js';
 import { KIND_ICONS } from './icons.jsx';
 import { Pager, Section } from './Shared.jsx';
 
@@ -31,6 +32,7 @@ function matchesSearch(event, query) {
 }
 
 export function MovesSection({ register }) {
+  const { t, eventKind } = useI18n();
   const [kind, setKind] = useState('شطب');
   const [page, setPage] = useState(1);
   const [typedQuery, setTypedQuery] = useState('');
@@ -85,23 +87,26 @@ export function MovesSection({ register }) {
   return (
     <Section
       id="moves"
-      title={`After print: ${formatNumber(totalsOf(register).events)} changes to the register`}
-      lede="The printed tables are amended by later decisions. Strike-offs are by far the most common change, and many name a request by the expert. Pick a kind of change or search for a name, then click any line to replay it and open its page."
+      title={t('moves.title', { count: totalsOf(register).events })}
+      lede={t('moves.lede')}
     >
       <div className="kinds">
-        {EVENT_KIND_ORDER.map((k) => (
-          <button
-            key={k}
-            className={`kind press${k === kind ? ' on' : ''}`}
-            style={{ '--k': EVENT_KINDS[k].color, '--ks': EVENT_KINDS[k].softColor }}
-            onClick={() => selectKind(k)}
-          >
-            <span className="ic">{KIND_ICONS[k]}</span>
-            <b>{countByKind[k] || 0}</b>
-            <span>{EVENT_KINDS[k].label}</span>
-            <small>{EVENT_KINDS[k].description}</small>
-          </button>
-        ))}
+        {EVENT_KIND_ORDER.map((k) => {
+          const { color, softColor, label, description } = eventKind(k);
+          return (
+            <button
+              key={k}
+              className={`kind press${k === kind ? ' on' : ''}`}
+              style={{ '--k': color, '--ks': softColor }}
+              onClick={() => selectKind(k)}
+            >
+              <span className="ic">{KIND_ICONS[k]}</span>
+              <b>{countByKind[k] || 0}</b>
+              <span>{label}</span>
+              <small>{description}</small>
+            </button>
+          );
+        })}
       </div>
 
       <div className="card ledger" ref={ledgerRef}>
@@ -109,22 +114,20 @@ export function MovesSection({ register }) {
           <input
             type="search"
             dir="auto"
-            placeholder="Search names, decision or issue number"
-            aria-label="Search the changes"
+            placeholder={t('moves.searchPlaceholder')}
+            aria-label={t('moves.searchLabel')}
             value={typedQuery}
             onChange={(e) => handleSearch(e.target.value)}
           />
           {query.trim() && (
             <span className="note">
-              {formatNumber(matching.length)} of {formatNumber(register?.events.length ?? 0)} changes match
+              {t('moves.matchCount', { count: matching.length, total: register?.events.length ?? 0 })}
             </span>
           )}
         </div>
         {register && rows.length === 0 && (
           <p className="note ledger-empty">
-            {query.trim()
-              ? `Nothing under "${EVENT_KINDS[kind].label}" matches. Try another kind above, or fewer letters.`
-              : 'Nothing here yet.'}
+            {query.trim() ? t('moves.noMatchInKind', { kind: eventKind(kind).label }) : t('moves.empty')}
           </p>
         )}
         {/* key: remount rows on a new kind/page so each one replays its animation */}
@@ -140,8 +143,9 @@ export function MovesSection({ register }) {
 /** One change, with its replay animation (arrow hop, typed correction or slide-in). */
 function LedgerRow({ event, autoplayDelay }) {
   const { openDecision } = useDialogs();
+  const { t, formatDate, eventKind } = useI18n();
   const rowRef = useRef(null);
-  const kind = EVENT_KINDS[event.kind];
+  const kind = eventKind(event.kind);
 
   // Restarting a CSS animation means removing its class, forcing a reflow, and adding it back.
   function replay() {
@@ -169,7 +173,7 @@ function LedgerRow({ event, autoplayDelay }) {
       ref={rowRef}
       tabIndex={0}
       role="button"
-      aria-label={`${kind.label}: replay and open its page`}
+      aria-label={t('moves.rowLabel', { kind: kind.label })}
       onClick={handleClick}
       onKeyDown={(e) => e.key === 'Enter' && handleClick()}
     >
@@ -178,9 +182,9 @@ function LedgerRow({ event, autoplayDelay }) {
         <EventDetail event={event} />
       </span>
       <span className="ldec">
-        Decision {event.dec_no || '—'} · {formatDate(event.dec_date)}
+        {t('moves.decisionLine', { number: event.dec_no || '—', date: formatDate(event.dec_date) })}
         <br />
-        Issue {event.issue}/{event.year} · p. {event.page ?? '—'}
+        {t('moves.issueLine', { issue: event.issue, year: event.year, page: event.page ?? '—' })}
       </span>
       <span className={`badge ${kind.badgeClass}`}>{kind.label}</span>
     </div>
@@ -200,16 +204,17 @@ function EventName({ event }) {
 }
 
 function EventDetail({ event }) {
+  const { t, branchName, governorateName, arrows } = useI18n();
   if (event.kind === 'نقل') {
     const from = [event.from_branch || event.branch, event.from_gov || event.gov];
     const to = [event.to_branch, event.to_gov];
     const describe = ([branch, governorate]) =>
-      [branch && branchLabel(branch), governorate && governorateName(governorate)].filter(Boolean).join(', ') || '—';
+      [branch && branchName(branch), governorate && governorateName(governorate)].filter(Boolean).join(t('common.listSeparator')) || '—';
 
     return (
       <span className="move">
         <span className="chip">{describe(from)}</span>
-        <span className="arrow">→</span>
+        <span className="arrow">{arrows.forward}</span>
         <span className="chip to">{describe(to)}</span>
       </span>
     );
@@ -218,18 +223,18 @@ function EventDetail({ event }) {
   if (event.kind === 'تصحيح') {
     return (
       <span>
-        Printed as{' '}
+        {t('moves.printedAs')}{' '}
         <span className="ar muted">{event.wrong_name || '—'}</span>
       </span>
     );
   }
 
-  const where = [event.branch && branchLabel(event.branch), event.gov && governorateName(event.gov)]
+  const where = [event.branch && branchName(event.branch), event.gov && governorateName(event.gov)]
     .filter(Boolean)
-    .join(', ');
+    .join(t('common.listSeparator'));
   return (
     <span>
-      {where || 'Branch not stated'}
+      {where || t('common.branchNotStated')}
       {event.reason && (
         <>
           {' · '}

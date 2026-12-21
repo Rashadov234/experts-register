@@ -1,18 +1,14 @@
-import { BRANCH_NAMES, GOVERNORATE_NAMES, GOVERNORATE_ORDER } from '../constants/labels.js';
+import { GOVERNORATE_ORDER } from '../constants/labels.js';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/*
+ * Helpers that are the same in every language.
+ * Text, dates and the names of governorates, branches and decision types depend on the language:
+ * they come from useI18n() (src/i18n/i18n.js).
+ */
 
 /** 12345 -> "12,345" */
 export function formatNumber(value) {
   return Number(value).toLocaleString('en');
-}
-
-/** "2010-10-21" -> "21 Oct 2010". Anything that is not an ISO date is returned as is (or "—"). */
-export function formatDate(isoDate) {
-  const match = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return isoDate || '—';
-  const [, year, month, day] = match;
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
 /**
@@ -31,22 +27,6 @@ export function normalizeArabic(text) {
     .trim();
 }
 
-/** Arabic governorate -> English (falls back to the Arabic, then to "—"). */
-export function governorateName(arabicName) {
-  return GOVERNORATE_NAMES[arabicName] || arabicName || '—';
-}
-
-/** Arabic branch -> English, or "" when we have no translation. */
-export function branchEnglishName(arabicName) {
-  if (arabicName === '') return 'Branch not stated';
-  return BRANCH_NAMES[arabicName] || '';
-}
-
-/** Best label for a branch: English when known, otherwise the Arabic. */
-export function branchLabel(arabicName) {
-  return branchEnglishName(arabicName) || arabicName || '—';
-}
-
 /** CSS colour for a governorate colour slot (see GOVERNORATE_ORDER). */
 export function governorateColor(slot) {
   return `var(--g${slot})`;
@@ -55,11 +35,6 @@ export function governorateColor(slot) {
 /** Colour slot (0–6) for an Arabic governorate name. */
 export function governorateSlot(arabicName) {
   return GOVERNORATE_ORDER.indexOf(arabicName);
-}
-
-/** "1 decision" / "3 decisions" */
-export function plural(count, word) {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
 }
 
 /** True when the visitor asked the operating system for reduced motion. */

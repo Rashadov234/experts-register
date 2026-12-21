@@ -2,14 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { GOVERNORATE_ORDER } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
-import {
-  branchEnglishName,
-  branchLabel,
-  formatNumber,
-  governorateColor,
-  governorateName,
-  prefersReducedMotion,
-} from '../utils/format.js';
+import { useI18n } from '../i18n/i18n.js';
+import { formatNumber, governorateColor, prefersReducedMotion } from '../utils/format.js';
 import { Section } from './Shared.jsx';
 
 const TOP_TILE_COUNT = 16;
@@ -35,6 +29,7 @@ function withViewTransition(update) {
 }
 
 export function BranchesSection({ register }) {
+  const { t, branchName, isBranchTranslated } = useI18n();
   const [openKey, setOpenKey] = useState(null);
 
   const branchGroups = useMemo(() => {
@@ -59,8 +54,12 @@ export function BranchesSection({ register }) {
 
   const total = register?.people.length ?? 0;
   const lede = branchGroups
-    ? `Tiles are sized by people whose latest listing is in that branch. Accounting, traffic & vehicle mechanics, valuation and translation hold ${formatNumber(branchGroups.topFourTotal)} of ${formatNumber(total)} names, ${Math.round((branchGroups.topFourTotal / total) * 100)}%. Click a tile to open it: where its experts sit, when they were printed, and some of their names.`
-    : 'Tiles are sized by the number of people whose latest listing is in that branch. Click a tile to open it: where its experts sit, when they were printed, and some of their names.';
+    ? t('branches.lede', {
+        topFour: formatNumber(branchGroups.topFourTotal),
+        total,
+        percent: Math.round((branchGroups.topFourTotal / total) * 100),
+      })
+    : t('branches.ledeLoading');
 
   function openTile(key, element) {
     if (openKey === key) return;
@@ -74,7 +73,7 @@ export function BranchesSection({ register }) {
   }
 
   return (
-    <Section id="branches" title="Four branches hold two-thirds of the register" lede={lede}>
+    <Section id="branches" title={t('branches.title')} lede={lede}>
       <div className="mosaic">
         {branchGroups && (
           <>
@@ -83,8 +82,8 @@ export function BranchesSection({ register }) {
                 key={group.key}
                 sizeClass={tileSizeClass(rank)}
                 fillPercent={Math.max(8, (group.people.length / branchGroups.largest) * 100)}
-                title={branchLabel(group.name)}
-                subtitle={branchEnglishName(group.name) ? group.name : null}
+                title={branchName(group.name)}
+                subtitle={isBranchTranslated(group.name) ? group.name : null}
                 count={group.people.length}
                 isOpen={openKey === group.key}
                 onOpen={(element) => openTile(group.key, element)}
@@ -96,9 +95,9 @@ export function BranchesSection({ register }) {
             <Tile
               sizeClass="w2"
               fillPercent={Math.max(8, (branchGroups.restPeople.length / branchGroups.largest) * 100)}
-              title={`${branchGroups.rest.length} other branches`}
-              subtitle="from medicine to gemstones"
-              subtitleIsEnglish
+              title={t('branches.otherBranches', { count: branchGroups.rest.length })}
+              subtitle={t('branches.otherSubtitle')}
+              subtitleIsInterfaceText
               count={branchGroups.restPeople.length}
               isOpen={openKey === REST_KEY}
               onOpen={(element) => openTile(REST_KEY, element)}
@@ -118,7 +117,7 @@ function Tile({
   fillPercent,
   title,
   subtitle,
-  subtitleIsEnglish,
+  subtitleIsInterfaceText,
   count,
   isOpen,
   onOpen,
@@ -144,7 +143,7 @@ function Tile({
       </span>
       <h3>{title}</h3>
       {subtitle && (
-        <span className={subtitleIsEnglish ? 'ar ltr' : 'ar'}>
+        <span className={subtitleIsInterfaceText ? 'tsub' : 'ar'}>
           {subtitle}
         </span>
       )}
@@ -157,6 +156,7 @@ function Tile({
 /** Inside an open tile: governorate bars, top years, and either sample names or the list of small branches. */
 function TileDetails({ people, smallBranches }) {
   const { openPerson } = useDialogs();
+  const { t, governorateName } = useI18n();
   const [barsGrown, setBarsGrown] = useState(false);
 
   useEffect(() => {
@@ -181,7 +181,7 @@ function TileDetails({ people, smallBranches }) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([year, n]) => `${year} (${formatNumber(n)})`)
-    .join(', ');
+    .join(t('common.listSeparator'));
 
   // A fresh random draw each time the tile is opened.
   const sample = useMemo(() => [...people].sort(() => Math.random() - 0.5).slice(0, SAMPLE_NAME_COUNT), [people]);
@@ -189,7 +189,7 @@ function TileDetails({ people, smallBranches }) {
   return (
     <>
       <div>
-        <h3 className="tdet-h">By governorate</h3>
+        <h3 className="tdet-h">{t('branches.byGovernorate')}</h3>
         {GOVERNORATE_ORDER.map((name, slot) => (
           <div className="hb" key={name}>
             <span>{governorateName(name)}</span>
@@ -204,13 +204,13 @@ function TileDetails({ people, smallBranches }) {
             <b>{formatNumber(countBySlot[slot])}</b>
           </div>
         ))}
-        <p className="note tdet-note">Most printed in: {topYears}.</p>
+        <p className="note tdet-note">{t('branches.mostPrintedIn', { years: topYears })}</p>
       </div>
 
       <div>
         {smallBranches ? (
           <>
-            <h3 className="tdet-h">The smaller branches</h3>
+            <h3 className="tdet-h">{t('branches.smallerBranches')}</h3>
             <div className="namelist">
               {smallBranches.slice(0, SMALL_BRANCHES_SHOWN).map((group) => (
                 <span key={group.key} className="ar branch-chip">
@@ -220,14 +220,14 @@ function TileDetails({ people, smallBranches }) {
             </div>
             <p className="note tdet-note">
               {smallBranches.length > SMALL_BRANCHES_SHOWN &&
-                `And ${smallBranches.length - SMALL_BRANCHES_SHOWN} more. `}
-              Each is searchable by branch in "Find a name".
+                t('branches.andMore', { count: smallBranches.length - SMALL_BRANCHES_SHOWN })}
+              {t('branches.searchable')}
             </p>
           </>
         ) : (
           <>
             <h3 className="tdet-h">
-              Some of its names <span className="note">(a random draw; click one)</span>
+              {t('branches.someNames')} <span className="note">{t('branches.randomDraw')}</span>
             </h3>
             <div className="namelist">
               {sample.map((person) => (
