@@ -142,6 +142,22 @@ export function FinderSection({ register, loadState, preset }) {
       lede={`Search all ${formatNumber(totalsOf(register).names)} names as the Gazette printed them, in Arabic. Spelling variants of alef, hamza, taa marbuta and yaa are matched, as on Gherbal. Open a name to see every time it was printed and every change made to it, with the pages.`}
     >
       <div className="card finder">
+        <div className="fview">
+          <span className="fview-label">Show as</span>
+          <div className="viewswitch" role="group" aria-label="Show results as">
+            {VIEWS.map((option) => (
+              <button
+                key={option.value}
+                className={option.value === view ? 'on' : ''}
+                aria-pressed={option.value === view}
+                onClick={() => setView(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="fctl">
           <input
             type="search"
@@ -181,21 +197,7 @@ export function FinderSection({ register, loadState, preset }) {
           </button>
         </div>
 
-        <div className="fbar">
-          <div className="fcount">{countText}</div>
-          <div className="viewswitch" role="group" aria-label="Show results as">
-            {VIEWS.map((option) => (
-              <button
-                key={option.value}
-                className={option.value === view ? 'on' : ''}
-                aria-pressed={option.value === view}
-                onClick={() => setView(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <div className="fcount">{countText}</div>
 
         {register && visible.length === 0 && <p className="note">No name matches. Try fewer letters.</p>}
         {visible.length > 0 &&
