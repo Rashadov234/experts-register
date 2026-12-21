@@ -8,7 +8,7 @@ import { buildGrouping, GROUPING_BUTTONS } from './groupings.js';
 
 /**
  * "Every dot is a name": one dot per person, regrouped with the pill buttons.
- * Clicking a cluster sends its filter to "Find a name" via onSelectCluster.
+ * Clicking a cluster sends its filter to the "Find a name" page via onSelectCluster.
  */
 export function CrowdSection({ register, onSelectCluster }) {
   const canvasRef = useRef(null);
@@ -62,7 +62,7 @@ export function CrowdSection({ register, onSelectCluster }) {
     <Section
       id="crowd"
       title="Every dot is a name"
-      lede={`One dot for each of the ${formatNumber(totalsOf(register).names)} people on the register, colored by governorate. Regroup them, then click any cluster to open its names in the search below.`}
+      lede={`One dot for each of the ${formatNumber(totalsOf(register).names)} people on the register, colored by governorate. Regroup them, then click any cluster to list its names in "Find a name".`}
     >
       <div className="card stage">
         <div className="modes" role="tablist" aria-label="Group the names by">

@@ -19,7 +19,7 @@ const EMPTY_FILTERS = { query: '', governorate: '', branch: '', custom: null };
 
 /**
  * Search across every name.
- * `preset` comes from a click on the dot field: { filter, version }. A new version replaces the filters.
+ * `preset` comes from a click on the dot field (home page): { filter, version }. A new version replaces the filters.
  */
 export function FinderSection({ register, loadState, preset }) {
   const { openPerson } = useDialogs();

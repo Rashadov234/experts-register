@@ -11,7 +11,7 @@ const HERO_LINKS = [
   { href: '#years', label: 'The years' },
   { href: '#branches', label: 'Branches' },
   { to: '/after-print', label: 'After print' },
-  { href: '#find', label: 'Find a name' },
+  { to: '/find', label: 'Find a name' },
   { href: '#archive', label: 'The archive' },
 ];
 
