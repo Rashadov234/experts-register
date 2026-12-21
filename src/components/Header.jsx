@@ -12,7 +12,7 @@ const HERO_LINKS = [
   { href: '#branches', label: 'Branches' },
   { to: '/after-print', label: 'After print' },
   { to: '/find', label: 'Find a name' },
-  { href: '#archive', label: 'The archive' },
+  { to: '/archive', label: 'The archive' },
 ];
 
 export function Hero({ register }) {

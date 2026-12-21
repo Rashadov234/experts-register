@@ -2,14 +2,16 @@ import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { PageShell } from './PageShell.jsx';
 import { AfterPrintPage } from './pages/AfterPrintPage.jsx';
+import { ArchivePage } from './pages/ArchivePage.jsx';
 import { FindPage } from './pages/FindPage.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 
 /**
  * The site's pages:
- *   /              HomePage        hero, key figures, crowd, years, branches, archive
+ *   /              HomePage        hero, key figures, crowd, years, branches
  *   /after-print   AfterPrintPage  every change made to the register after it was printed
  *   /find          FindPage        search across every name
+ *   /archive       ArchivePage     every decision, with its scanned pages
  * Any other address goes back to /.
  *
  * PageShell sits around the routes, so data.json loads once and the dialogs work on every page.
@@ -50,6 +52,7 @@ function AppRoutes({ register, loadState }) {
       <Route path="/" element={<HomePage register={register} onSelectCluster={showClusterInFinder} />} />
       <Route path="/after-print" element={<AfterPrintPage register={register} />} />
       <Route path="/find" element={<FindPage register={register} loadState={loadState} preset={finderPreset} />} />
+      <Route path="/archive" element={<ArchivePage register={register} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -22,7 +22,7 @@ export function decisionSourceLabel(decision) {
   return decision.link ? 'Open the source' : 'Open the issue on eljaride.org';
 }
 
-/** URL of one scanned page, or of its thumbnail. */
+/** URL of one scanned page, or of its thumbnail, from the site's root so it works on every page address. */
 export function gazettePageUrl(decisionId, page, { thumbnail = false } = {}) {
-  return `scans/${decisionId}/${page}${thumbnail ? '.t' : ''}.jpg`;
+  return `${import.meta.env.BASE_URL}scans/${decisionId}/${page}${thumbnail ? '.t' : ''}.jpg`;
 }

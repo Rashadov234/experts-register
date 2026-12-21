@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { governorateSlot, normalizeArabic } from '../utils/format.js';
 
-const DATA_URL = 'data.json';
+// From the site's root (BASE_URL is "/" unless vite.config.js sets `base`), so it loads on every page address.
+const DATA_URL = `${import.meta.env.BASE_URL}data.json`;
 
 /**
  * Counts shown while data.json is still loading, so the page doesn't jump.
