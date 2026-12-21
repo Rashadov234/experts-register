@@ -37,20 +37,21 @@ export function Hero({ register }) {
   return (
     <header className="hero">
       <div className="strip" />
+      {/* Two columns: the title on the left, the page cards stacked on the right (one column on phones). */}
       <div className="wrap">
-        <div>
+        <div className="hero-text">
           <div className="eyebrow">{CREDIT}</div>
           <h1>The register of court experts, bankruptcy trustees and settlement supervisors</h1>
-          <nav className="pagelinks" aria-label="Pages">
-            {PAGE_LINKS.map((link) => (
-              <Link key={link.to} className="pagelink" to={link.to} style={{ '--s': link.strip }}>
-                <b>{link.title}</b>
-                <span>{link.description(totals)}</span>
-                <span className="open">Open page</span>
-              </Link>
-            ))}
-          </nav>
         </div>
+        <nav className="pagelinks" aria-label="Pages">
+          {PAGE_LINKS.map((link) => (
+            <Link key={link.to} className="pagelink" to={link.to} style={{ '--s': link.strip }}>
+              <b>{link.title}</b>
+              <span>{link.description(totals)}</span>
+              <span className="open">Open page</span>
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );
