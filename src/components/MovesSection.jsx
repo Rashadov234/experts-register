@@ -2,40 +2,78 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { EVENT_KIND_ORDER, EVENT_KINDS } from '../constants/labels.js';
 import { useDialogs } from '../context/DialogContext.jsx';
 import { totalsOf } from '../hooks/useRegisterData.js';
-import { branchLabel, formatDate, formatNumber, governorateName } from '../utils/format.js';
+import { branchLabel, formatDate, formatNumber, governorateName, normalizeArabic } from '../utils/format.js';
 import { KIND_ICONS } from './icons.jsx';
 import { Pager, Section } from './Shared.jsx';
 
 const ROWS_PER_PAGE = 12;
 const AUTOPLAY_STAGGER_MS = 90;
 const OPEN_PAGE_DELAY_MS = 700; // let the replay animation run before the viewer opens
+const SEARCH_DEBOUNCE_MS = 150;
 
 const eventDate = (e) => e.dec_date || e.issue_date || '';
+
+/**
+ * True when a change matches the search: part of its name (or the misprinted name it corrects),
+ * with the same spelling-variant folding as "Find a name", or exactly its decision number, issue or year.
+ */
+function matchesSearch(event, query) {
+  const key = normalizeArabic(query);
+  if (!key) return true;
+  const exact = query.trim();
+  return (
+    normalizeArabic(event.name).includes(key) ||
+    normalizeArabic(event.wrong_name).includes(key) ||
+    String(event.dec_no ?? '') === exact ||
+    String(event.issue ?? '') === exact ||
+    String(event.year ?? '') === exact
+  );
+}
 
 export function MovesSection({ register }) {
   const [kind, setKind] = useState('شطب');
   const [page, setPage] = useState(1);
+  const [typedQuery, setTypedQuery] = useState('');
+  const [query, setQuery] = useState('');
   const ledgerRef = useRef(null);
 
+  // Wait for a pause in typing before filtering.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(typedQuery), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [typedQuery]);
+
+  // Every change that matches the search (all of them when the box is empty), with its position in the data.
+  const matching = useMemo(() => {
+    if (!register) return [];
+    return register.events.map((event, index) => ({ event, index })).filter(({ event }) => matchesSearch(event, query));
+  }, [register, query]);
+
+  // Shown on the kind cards: while searching, these are the matches of each kind.
   const countByKind = useMemo(() => {
     const counts = {};
-    register?.events.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
+    matching.forEach(({ event }) => (counts[event.kind] = (counts[event.kind] || 0) + 1));
     return counts;
-  }, [register]);
+  }, [matching]);
 
-  const rows = useMemo(() => {
-    if (!register) return [];
-    return register.events
-      .map((event, index) => ({ event, index }))
-      .filter(({ event }) => event.kind === kind)
-      .sort((a, b) => eventDate(b.event).localeCompare(eventDate(a.event)));
-  }, [register, kind]);
+  const rows = useMemo(
+    () =>
+      matching
+        .filter(({ event }) => event.kind === kind)
+        .sort((a, b) => eventDate(b.event).localeCompare(eventDate(a.event))),
+    [matching, kind],
+  );
 
   const pageCount = Math.ceil(rows.length / ROWS_PER_PAGE);
   const visibleRows = rows.slice((page - 1) * ROWS_PER_PAGE, page * ROWS_PER_PAGE);
 
   function selectKind(nextKind) {
     setKind(nextKind);
+    setPage(1);
+  }
+
+  function handleSearch(value) {
+    setTypedQuery(value);
     setPage(1);
   }
 
@@ -48,7 +86,7 @@ export function MovesSection({ register }) {
     <Section
       id="moves"
       title={`After print: ${formatNumber(totalsOf(register).events)} changes to the register`}
-      lede="The printed tables are amended by later decisions. Strike-offs are by far the most common change, and many name a request by the expert. Pick a kind of change, then click any line to replay it and open its page."
+      lede="The printed tables are amended by later decisions. Strike-offs are by far the most common change, and many name a request by the expert. Pick a kind of change or search for a name, then click any line to replay it and open its page."
     >
       <div className="kinds">
         {EVENT_KIND_ORDER.map((k) => (
@@ -67,6 +105,28 @@ export function MovesSection({ register }) {
       </div>
 
       <div className="card ledger" ref={ledgerRef}>
+        <div className="actl ledger-search">
+          <input
+            type="search"
+            dir="auto"
+            placeholder="Search names, decision or issue number"
+            aria-label="Search the changes"
+            value={typedQuery}
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+          {query.trim() && (
+            <span className="note">
+              {formatNumber(matching.length)} of {formatNumber(register?.events.length ?? 0)} changes match
+            </span>
+          )}
+        </div>
+        {register && rows.length === 0 && (
+          <p className="note ledger-empty">
+            {query.trim()
+              ? `Nothing under "${EVENT_KINDS[kind].label}" matches. Try another kind above, or fewer letters.`
+              : 'Nothing here yet.'}
+          </p>
+        )}
         {/* key: remount rows on a new kind/page so each one replays its animation */}
         {visibleRows.map(({ event, index }, position) => (
           <LedgerRow key={`${kind}-${page}-${index}`} event={event} autoplayDelay={position * AUTOPLAY_STAGGER_MS} />

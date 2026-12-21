@@ -894,6 +894,13 @@ button {
   margin-top: 14px;
   padding: 6px 0;
 }
+.ledger-search {
+  padding: 8px 16px 10px;
+  border-bottom: 0.8px solid var(--line);
+}
+.ledger-empty {
+  padding: 18px 16px;
+}
 .lrow {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
