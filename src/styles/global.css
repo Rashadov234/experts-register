@@ -218,7 +218,7 @@ button {
   height: 28px;
   background: var(--navy);
 }
-/* Sub-page top bar: a "Back" button, then the breadcrumb trail (Home › current page). */
+/* Sub-page top bar: a "Back" button, then the breadcrumb trail (main page › current page). */
 .crumbs {
   display: flex;
   align-items: center;

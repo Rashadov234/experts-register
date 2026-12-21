@@ -93,7 +93,7 @@ export function SubpageHeader({ title }) {
         </Link>
         <ol>
           <li>
-            <Link to="/">Home</Link>
+            <Link to="/">The register of court experts, bankruptcy trustees and settlement supervisors</Link>
           </li>
           <li aria-current="page">{title}</li>
         </ol>
