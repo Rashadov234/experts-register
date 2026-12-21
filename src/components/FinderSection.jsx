@@ -17,6 +17,32 @@ const SEARCH_DEBOUNCE_MS = 140;
 
 const EMPTY_FILTERS = { query: '', governorate: '', branch: '', custom: null };
 
+/** How the results are shown: as cards or as a table. The choice is remembered in the browser. */
+const VIEWS = [
+  { value: 'cards', label: 'Cards' },
+  { value: 'table', label: 'Table' },
+];
+const VIEW_STORAGE_KEY = 'finder-view';
+
+function useResultsView() {
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem(VIEW_STORAGE_KEY) === 'table' ? 'table' : 'cards';
+    } catch {
+      return 'cards'; // storage can be blocked (private mode, strict settings)
+    }
+  });
+  function chooseView(next) {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {
+      // not remembered, but the view still changes
+    }
+  }
+  return [view, chooseView];
+}
+
 /**
  * Search across every name.
  * `preset` comes from a click on the dot field (home page): { filter, version }. A new version replaces the filters.
@@ -26,6 +52,7 @@ export function FinderSection({ register, loadState, preset }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [typedQuery, setTypedQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [view, setView] = useResultsView();
 
   // Apply a filter sent from the dot field.
   useEffect(() => {
@@ -154,14 +181,33 @@ export function FinderSection({ register, loadState, preset }) {
           </button>
         </div>
 
-        <div className="fcount">{countText}</div>
-
-        <div className="res">
-          {register && visible.length === 0 && <p className="note">No name matches. Try fewer letters.</p>}
-          {visible.map((person, i) => (
-            <PersonCard key={person.index} person={person} order={i} onOpen={() => openPerson(person.index)} />
-          ))}
+        <div className="fbar">
+          <div className="fcount">{countText}</div>
+          <div className="viewswitch" role="group" aria-label="Show results as">
+            {VIEWS.map((option) => (
+              <button
+                key={option.value}
+                className={option.value === view ? 'on' : ''}
+                aria-pressed={option.value === view}
+                onClick={() => setView(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        {register && visible.length === 0 && <p className="note">No name matches. Try fewer letters.</p>}
+        {visible.length > 0 &&
+          (view === 'table' ? (
+            <PeopleTable people={visible} onOpen={openPerson} />
+          ) : (
+            <div className="res">
+              {visible.map((person, i) => (
+                <PersonCard key={person.index} person={person} order={i} onOpen={() => openPerson(person.index)} />
+              ))}
+            </div>
+          ))}
 
         <Pager page={currentPage} pageCount={pageCount} onChange={changePage} />
       </div>
@@ -178,20 +224,69 @@ function PersonCard({ person, order, onOpen }) {
         {governorateName(person.governorate)} · {branchLabel(person.branch)}
       </span>
       <span className="pm">
-        {person.printedYears.length ? `Printed ${person.printedYears.join(', ')}` : 'Only in an amending decision'}
-        {person.status & STATUS_STRUCK_OFF ? (
-          <>
+        {printedText(person)}
+        {statusBadges(person).map((badge) => (
+          <span key={badge.label}>
             {' · '}
-            <span className="badge b-strike">Struck off</span>
-          </>
-        ) : null}
-        {person.status & STATUS_TRANSFERRED ? (
-          <>
-            {' · '}
-            <span className="badge b-move">Transferred</span>
-          </>
-        ) : null}
+            <span className={`badge ${badge.className}`}>{badge.label}</span>
+          </span>
+        ))}
       </span>
     </button>
   );
+}
+
+/** The same names as a table: one row each, clicking a row (or its name) opens the person. */
+function PeopleTable({ people, onOpen }) {
+  return (
+    <div className="ptable-wrap">
+      <table className="ptable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Governorate</th>
+            <th>Branch</th>
+            <th>Printed</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {people.map((person) => (
+            <tr key={person.index} onClick={() => onOpen(person.index)}>
+              <td>
+                {/* The name is a real button so the row can be opened with the keyboard too. */}
+                <button className="ptable-name ar">
+                  {person.name}
+                </button>
+              </td>
+              <td className="nowrap">
+                <i className="dot" style={{ background: governorateColor(person.governorateSlot) }} />{' '}
+                {governorateName(person.governorate)}
+              </td>
+              <td>{branchLabel(person.branch)}</td>
+              <td>{person.printedYears.length ? person.printedYears.join(', ') : 'Only in an amending decision'}</td>
+              <td className="nowrap">
+                {statusBadges(person).map((badge) => (
+                  <span key={badge.label} className={`badge ${badge.className}`}>
+                    {badge.label}
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function printedText(person) {
+  return person.printedYears.length ? `Printed ${person.printedYears.join(', ')}` : 'Only in an amending decision';
+}
+
+function statusBadges(person) {
+  const badges = [];
+  if (person.status & STATUS_STRUCK_OFF) badges.push({ label: 'Struck off', className: 'b-strike' });
+  if (person.status & STATUS_TRANSFERRED) badges.push({ label: 'Transferred', className: 'b-move' });
+  return badges;
 }
