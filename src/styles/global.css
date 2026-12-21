@@ -229,17 +229,6 @@ button {
   gap: 32px 56px;
   padding-block: 56px;
 }
-.subhead {
-  background: var(--wash);
-  border-bottom: 0.8px solid var(--line);
-}
-.subhead .wrap {
-  text-align: center;
-  padding-block: 18px;
-}
-.subhead .eyebrow {
-  margin-bottom: 0;
-}
 .eyebrow {
   color: var(--accent);
   font-weight: 600;

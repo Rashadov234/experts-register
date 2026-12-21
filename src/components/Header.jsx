@@ -3,7 +3,7 @@ import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
 import { CHART_ICONS } from './icons.jsx';
 
-/** Shown at the top of every page. */
+/** Shown above the title on the main page. */
 const CREDIT = 'Gherbal Initiative · Open data';
 
 /**
@@ -83,14 +83,7 @@ export function ChartLinks() {
   );
 }
 
-/** The top of a sub-page: the navy strip and the credit line. */
+/** The top of a sub-page: just the navy strip, as at the top of the main page. */
 export function SubpageHeader() {
-  return (
-    <header className="subhead">
-      <div className="strip" />
-      <div className="wrap">
-        <span className="eyebrow">{CREDIT}</span>
-      </div>
-    </header>
-  );
+  return <div className="strip" />;
 }

@@ -58,9 +58,9 @@ src/
   PageShell.jsx          What every page shares: loads data.json once, click ripple, the two dialogs
   pages/
     HomePage.jsx         /: hero, crowd, years, branches
-    AfterPrintPage.jsx   /after-print: credit line, then the changes section
-    FindPage.jsx         /find: credit line, then the name search
-    ArchivePage.jsx      /archive: credit line, then the table of all decisions
+    AfterPrintPage.jsx   /after-print: navy strip, then the changes section
+    FindPage.jsx         /find: navy strip, then the name search
+    ArchivePage.jsx      /archive: navy strip, then the table of all decisions
   styles/global.css      All styles (Monaqasa theme)
   constants/labels.js    Re-exports data/labels.json, plus the status flags
   utils/format.js        Number/date formatting, Arabic name normalisation, label helpers
@@ -69,7 +69,7 @@ src/
   hooks/usePageEffects.js    Click ripple, scroll-in reveal, first-visible trigger
   context/DialogContext.jsx  openDecision() / openPerson() available to every component
   components/
-    Header.jsx           Hero with the sub-page cards, and the sub-page header (credit line)
+    Header.jsx           Hero with the sub-page cards, the chart shortcuts, and the sub-page header (navy strip)
     crowd/               "Every dot is a name": section, canvas engine, the five groupings
     YearsSection.jsx     Year-by-year timeline and the dealt-out decision cards
     BranchesSection.jsx  Branch mosaic with expanding tiles
