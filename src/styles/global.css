@@ -224,6 +224,26 @@ button {
   text-align: center;
   padding-block: 64px 60px;
 }
+.subhead {
+  background: var(--wash);
+  border-bottom: 0.8px solid var(--line);
+}
+.subhead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block: 18px;
+}
+.subhead .pill {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.subhead .eyebrow {
+  margin-bottom: 0;
+}
 .eyebrow {
   color: var(--accent);
   font-weight: 600;

@@ -1,14 +1,18 @@
+import { Link } from 'react-router-dom';
 import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
 
-/** Section links shown as buttons in the hero; the first is highlighted. */
-const SECTION_LINKS = [
-  { id: 'crowd', label: 'The crowd' },
-  { id: 'years', label: 'The years' },
-  { id: 'branches', label: 'Branches' },
-  { id: 'moves', label: 'After print' },
-  { id: 'find', label: 'Find a name' },
-  { id: 'archive', label: 'The archive' },
+/**
+ * Links shown as buttons in the hero; the first is highlighted.
+ * `href` jumps to a section of this page; `to` opens another page of the site (a route in App.jsx).
+ */
+const HERO_LINKS = [
+  { href: '#crowd', label: 'The crowd' },
+  { href: '#years', label: 'The years' },
+  { href: '#branches', label: 'Branches' },
+  { to: '/after-print', label: 'After print' },
+  { href: '#find', label: 'Find a name' },
+  { href: '#archive', label: 'The archive' },
 ];
 
 export function Hero({ register }) {
@@ -30,13 +34,35 @@ export function Hero({ register }) {
             scanned page it was printed on.
           </p>
           <nav className="cta" aria-label="Sections">
-            {SECTION_LINKS.map((link, index) => (
-              <a key={link.id} className={index === 0 ? 'pill on press' : 'pill press'} href={`#${link.id}`}>
-                {link.label}
-              </a>
-            ))}
+            {HERO_LINKS.map((link, index) => {
+              const className = index === 0 ? 'pill on press' : 'pill press';
+              return link.to ? (
+                <Link key={link.to} className={className} to={link.to}>
+                  {link.label}
+                </Link>
+              ) : (
+                <a key={link.href} className={className} href={link.href}>
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
+      </div>
+    </header>
+  );
+}
+
+/** The top of a sub-page: the navy strip and a link back to the main page. */
+export function SubpageHeader() {
+  return (
+    <header className="subhead">
+      <div className="strip" />
+      <div className="wrap">
+        <Link className="pill press" to="/">
+          ← Back to the register
+        </Link>
+        <span className="eyebrow">Gherbal Initiative · Open data, retold</span>
       </div>
     </header>
   );
