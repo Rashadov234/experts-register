@@ -229,12 +229,6 @@ button {
   gap: 32px 56px;
   padding-block: 56px;
 }
-.eyebrow {
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 13.5px;
-  margin-bottom: 10px;
-}
 .hero h1 {
   font-size: clamp(30px, 4.2vw, 50px);
   line-height: 1.1;

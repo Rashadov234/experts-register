@@ -3,9 +3,6 @@ import { totalsOf } from '../hooks/useRegisterData.js';
 import { formatNumber } from '../utils/format.js';
 import { CHART_ICONS } from './icons.jsx';
 
-/** Shown above the title on the main page. */
-const CREDIT = 'Gherbal Initiative · Open data';
-
 /**
  * The sub-pages, shown as cards in the hero.
  * `to` is a route in App.jsx; `strip` is the colour of the card's top edge (a theme colour from global.css);
@@ -41,7 +38,6 @@ export function Hero({ register }) {
       {/* Two columns: the title on the left, the page cards stacked on the right (one column on phones). */}
       <div className="wrap">
         <div className="hero-text">
-          <div className="eyebrow">{CREDIT}</div>
           <h1>The register of court experts, bankruptcy trustees and settlement supervisors</h1>
         </div>
         <nav className="pagelinks" aria-label="Pages">
