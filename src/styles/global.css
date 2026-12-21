@@ -32,7 +32,6 @@
   --amber: #f59e0b;
   --amber-soft: #fff5e6;
   --purple: #9a89cf;
-  --gold: #dda85c;
   --shadow: 0 1px 2px rgb(16 24 40/0.04);
   --g0: #0c9fc1;
   --g1: #f59e0b;
@@ -229,17 +228,8 @@ button {
   border-bottom: 0.8px solid var(--line);
 }
 .subhead .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
+  text-align: center;
   padding-block: 18px;
-}
-.subhead .pill {
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
 }
 .subhead .eyebrow {
   margin-bottom: 0;

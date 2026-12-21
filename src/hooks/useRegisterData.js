@@ -8,7 +8,7 @@ const DATA_URL = `${import.meta.env.BASE_URL}data.json`;
  * Counts shown while data.json is still loading, so the page doesn't jump.
  * Keep them roughly in line with the data; the live counts replace them once it loads.
  */
-export const PLACEHOLDER_TOTALS = {
+const PLACEHOLDER_TOTALS = {
   names: 15738,
   decisions: 372,
   events: 266,
@@ -85,6 +85,7 @@ export function useRegisterData() {
     async function load() {
       try {
         const response = await fetch(DATA_URL);
+        if (!response.ok) throw new Error(`${DATA_URL}: HTTP ${response.status}`);
         const reader = response.body.getReader();
         const chunks = [];
         let receivedBytes = 0;

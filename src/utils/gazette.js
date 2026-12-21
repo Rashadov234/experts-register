@@ -8,7 +8,7 @@
  */
 
 /** Link to the full issue on eljaride.org (Gherbal's Official Gazette site). */
-export function eljarideIssueUrl(year, issue) {
+function eljarideIssueUrl(year, issue) {
   return `https://eljaride.org/en/issues#y=${encodeURIComponent(year)}&i=${encodeURIComponent(issue)}`;
 }
 
